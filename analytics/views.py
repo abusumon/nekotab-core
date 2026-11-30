@@ -1468,7 +1468,7 @@ class BkashRequestsView(SuperuserRequiredMixin, TemplateView):
         query = (self.request.GET.get('q') or '').strip()
 
         requests_qs = (BkashPaymentRequest.objects
-                       .select_related('reviewed_by')
+                       .select_related('reviewed_by', 'club')
                        .prefetch_related('promo_codes')
                        .order_by('-submitted_at'))
         if status in dict(BkashPaymentRequest.Status.choices):
@@ -1490,6 +1490,7 @@ class BkashRequestsView(SuperuserRequiredMixin, TemplateView):
         try:
             from donations.plans import bkash_amount_bdt
             context['amount_bdt'] = bkash_amount_bdt()
+            context['club_amount_bdt'] = bkash_amount_bdt('club')
         except ImportError:
             context['amount_bdt'] = getattr(settings, 'BKASH_AMOUNT_BDT', 510)
         return context
@@ -1527,6 +1528,31 @@ class BkashRequestsView(SuperuserRequiredMixin, TemplateView):
     @staticmethod
     def _approve(request, bkash_request, note):
         from donations.models import BkashPaymentRequest, PromoCode
+
+        if getattr(bkash_request, 'plan', 'pro') == 'club':
+            # Club by bKash: approval activates (or renews) the club for a year. No code.
+            club = bkash_request.club
+            if club is None:
+                messages.error(request, 'This Club payment has no club attached. Activate it by hand from Clubs.')
+                return
+            from donations.plans import activate_club
+            with db_transaction.atomic():
+                bkash_request.status = BkashPaymentRequest.Status.APPROVED
+                bkash_request.review_note = note
+                bkash_request.reviewed_by = request.user
+                bkash_request.reviewed_at = timezone.now()
+                bkash_request.save(update_fields=['status', 'review_note', 'reviewed_by', 'reviewed_at'])
+                # amount=None: Club.amount is USD (Lemon Squeezy); this payment's BDT stays on the request.
+                activate_club(club, order_id='bkash:' + bkash_request.transaction_id)
+            try:
+                from portal.clubs import notify_club_paid
+                notify_club_paid(club)
+            except Exception:
+                logger.exception('Club welcome email failed after bKash approval #%s', bkash_request.pk)
+            logger.info('bKash request #%s approved by %s; club #%s active until %s',
+                        bkash_request.pk, request.user, club.pk, club.expires_at)
+            messages.success(request, f'Approved. {club.name} is active until {club.expires_at:%d %B %Y}.')
+            return
 
         code = PromoCode.generate_code()
         if code is None:

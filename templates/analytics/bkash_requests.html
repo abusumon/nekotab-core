@@ -61,7 +61,7 @@
 
 <p class="bk-note">
   Verify each transaction ID in the bKash app for <code>{{ bkash_number }}</code>
-  before approving — check the amount is <code>৳{{ amount_bdt }}</code> and the
+  before approving — check the amount is <code>৳{{ amount_bdt }}</code> for Pro or <code>৳{{ club_amount_bdt }}</code> for Club, and the
   sender matches. <strong>Approving mints a single-use promo code and emails it
   to the address on the request.</strong> Nothing here grants access directly;
   the code does, once, when the payer enters it on a tournament.
@@ -92,6 +92,7 @@
       <div><dt>Name</dt><dd>{{ req.name }}</dd></div>
       <div><dt>Email</dt><dd>{{ req.email }}</dd></div>
       <div><dt>Paid from</dt><dd>{{ req.phone }}</dd></div>
+      <div><dt>Paying for</dt><dd>{{ req.get_plan_display }}{% if req.club %}: <a href="/analytics/clubs/{{ req.club_id }}/">{{ req.club.name }}</a>{% endif %}</dd></div>
       <div><dt>Amount claimed</dt><dd>৳{{ req.amount|floatformat:"-2" }} {{ req.currency }}</dd></div>
     </dl>
 
@@ -101,7 +102,7 @@
         <input type="hidden" name="request_id" value="{{ req.pk }}">
         <input type="text" name="review_note" placeholder="Note (optional; sent if rejecting)">
         <button type="submit" name="action" value="approve" class="bk-btn bk-btn--ok"
-                onclick="return confirm('Approve {{ req.transaction_id }}? This emails a promo code to {{ req.email }}.');">
+                onclick="return confirm('Approve {{ req.transaction_id }}? {% if req.plan == 'club' %}This activates {{ req.club.name|escapejs }} for a year.{% else %}This emails a promo code to {{ req.email }}.{% endif %}');">
           Approve
         </button>
         <button type="submit" name="action" value="reject" class="bk-btn bk-btn--no"

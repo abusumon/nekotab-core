@@ -888,8 +888,9 @@ BKASH_PERSONAL_NUMBER = os.environ.get('BKASH_PERSONAL_NUMBER') or '01324202591'
 # Above the $5 equivalent to absorb the bKash send-money fee, so the amount
 # that actually lands is not short.
 BKASH_AMOUNT_BDT = int(os.environ.get('BKASH_AMOUNT_BDT') or 510)
-# Pro ($15) by bKash from the plans launch: rate plus the send-money fee.
-BKASH_PRO_AMOUNT_BDT = int(os.environ.get('BKASH_PRO_AMOUNT_BDT') or 1850)
+# From the plans launch: Pro ($15) and Club ($50 a year) by bKash.
+BKASH_PRO_AMOUNT_BDT = int(os.environ.get('BKASH_PRO_AMOUNT_BDT') or 1600)
+BKASH_CLUB_AMOUNT_BDT = int(os.environ.get('BKASH_CLUB_AMOUNT_BDT') or 6000)
 
 # ------------------------------------------------------------------------------
 # Demo tournaments

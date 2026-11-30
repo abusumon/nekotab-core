@@ -1,6 +1,7 @@
 import logging
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
@@ -65,6 +66,14 @@ class TournamentPreferenceFormView(AdministratorMixin, LogActionMixin, Tournamen
     edit_permission = Permission.EDIT_SETTINGS
 
     action_log_type = ActionLogEntry.ActionType.OPTIONS_EDIT
+
+    def dispatch(self, request, *args, **kwargs):
+        # Global settings change the whole site, not one tournament: site admins only.
+        # Checked before the registry loop so no tournament role can reach them.
+        if kwargs.get('section') not in tournament_preferences_registry.section_objects and not (
+                request.user.is_authenticated and request.user.is_superuser):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, *args, **kwargs):
         messages.success(self.request, _("Tournament options (%(section)s) saved.") % {'section': self.section.verbose_name})

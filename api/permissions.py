@@ -21,6 +21,16 @@ class URLKeyAuthentication(TokenAuthentication):
         except model.DoesNotExist:
             raise AuthenticationFailed('Invalid URL key.')
 
+        # Private links follow the tournament's plan here too, or a participant
+        # could keep submitting ballots/feedback/check-ins through the API
+        # after the website has switched their link off.
+        from utils.plans import tournament_allows
+        adj = getattr(person, 'adjudicator', None)
+        spk = getattr(person, 'speaker', None)
+        tournament = adj.tournament if adj is not None else (spk.team.tournament if spk is not None else None)
+        if tournament is not None and not tournament_allows(tournament, 'private_urls'):
+            raise AuthenticationFailed("This tournament's private links are switched off.")
+
         return (None, person)
 
 
