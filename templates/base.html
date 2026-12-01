@@ -39,12 +39,17 @@
   <meta name="keywords" content="{{ seo_keywords }}" />
   <meta name="application-name" content="{{ seo_site_name }}" />
 
-  <title>{% if page_title %}{{ page_title }}{% elif tournament %}{{ tournament.short_name }}{% else %}{% block page-title %}{% trans "Home" %}{% endblock %}{% endif %} - NekoTab</title>
+  {# Tournament pages used to be titled just "Team Tab - NekoTab" or "Results - NekoTab", the same on every tournament, so search engines treated them as duplicates. Add the round and the tournament. #}
+  <title>{% if page_title %}{{ page_title }}{% if round and round.name not in page_title %} – {{ round.name }}{% endif %}{% if tournament and tournament.short_name not in page_title and tournament.name not in page_title %} · {{ tournament.short_name }}{% endif %}{% elif tournament %}{{ tournament.name }}{% else %}{% block page-title %}{% trans "Home" %}{% endblock %}{% endif %} - NekoTab</title>
 
   {% if not meta_description %}
-    {% if tournament %}
-      {% blocktrans trimmed with tournament=tournament.short_name asvar meta_description %}
-        The tab for {{ tournament }} runs on NekoTab, powered by Tabbycat - a modern debate tournament tabulation system for parliamentary debating formats
+    {% if tournament and page_title and page_title != tournament.short_name and page_title != tournament.name %}
+      {% blocktrans trimmed with page=page_title tournament=tournament.name asvar meta_description %}
+        {{ page }} for {{ tournament }}: draws, results, standings and motions, live on NekoTab.
+      {% endblocktrans %}
+    {% elif tournament %}
+      {% blocktrans trimmed with tournament=tournament.name asvar meta_description %}
+        {{ tournament }}: the live draw, results, team and speaker tabs, and motions for this debate tournament, run on NekoTab.
       {% endblocktrans %}
     {% else %}
       {% blocktrans trimmed asvar meta_description %}

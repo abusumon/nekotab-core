@@ -127,8 +127,13 @@ class TournamentSitemap(Sitemap):
         try:
             # .real() excludes demos (URLs that delete themselves within hours are a
             # steady drip of 404s) and empty shells (no teams or debates: thin pages
-            # that get crawled and then not indexed). Only listed tournaments.
-            return Tournament.objects.real().filter(is_listed=True).order_by('-id')
+            # that get crawled and then not indexed). Tournaments whose director set
+            # "Include site in search engines" to anything but "all pages" are left out.
+            from options.models import TournamentPreferenceModel
+            opted_out = (TournamentPreferenceModel.objects
+                         .filter(section='public_features', name='search_engine_indexing')
+                         .exclude(raw_value='all').values('instance_id'))
+            return Tournament.objects.real().exclude(pk__in=opted_out).order_by('-id')
         except (FieldError, DatabaseError):
             logger.exception("Failed to build tournament sitemap queryset; returning empty list.")
             return []
