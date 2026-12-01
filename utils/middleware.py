@@ -12,6 +12,24 @@ from tournaments.models import Round, Tournament
 
 logger = logging.getLogger(__name__)
 
+
+def unknown_subdomain_response(request, label, base_domain, fallback_title='Tournament not found'):
+    """What a subdomain with no tournament (usually a deleted one, often an
+    expired demo) serves: 410 Gone with noindex, so search engines drop its old
+    URLs quickly instead of retrying a 404 for months, and a valid robots.txt
+    so crawling it doesn't log a robots error."""
+    from django.http import HttpResponse
+    if request.path == '/robots.txt':
+        return HttpResponse("User-agent: *\nAllow: /\n", content_type='text/plain')
+    try:
+        html = render_to_string('errors/subdomain_404.html', {'subdomain': label, 'base_domain': base_domain})
+    except Exception:
+        html = (f'<h1>{fallback_title}</h1><p>No tournament exists at <strong>{label}.{base_domain}</strong>.</p>'
+                f'<p><a href="https://{base_domain}/">Go to NekoTab home</a></p>')
+    response = HttpResponse(html, status=410)
+    response['X-Robots-Tag'] = 'noindex'
+    return response
+
 # Compiled once; matches RFC-952/1123-compliant DNS labels.
 _DNS_LABEL_RE = re.compile(r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$')
 
@@ -414,20 +432,7 @@ class SubdomainTournamentMiddleware:
                 request.META.get('REMOTE_ADDR', 'unknown'),
                 request.META.get('HTTP_REFERER', 'none'),
             )
-            try:
-                html = render_to_string('errors/subdomain_404.html', {
-                    'subdomain': label,
-                    'base_domain': self.base_domain,
-                })
-                return HttpResponseNotFound(html)
-            except Exception:
-                return HttpResponseNotFound(
-                    f'<h1>Tournament not found</h1>'
-                    f'<p>No tournament exists at '
-                    f'<strong>{label}.{self.base_domain}</strong>.</p>'
-                    f'<p><a href="https://{self.base_domain}/">Go to NekoTab '
-                    f'home</a></p>'
-                )
+            return unknown_subdomain_response(request, label, self.base_domain)
 
         # Tag the request.  Use the lowercase label (matches the hostname the
         # user actually sees in their browser bar).
@@ -750,17 +755,4 @@ class SubdomainTenantMiddleware:
             request.META.get('REMOTE_ADDR', 'unknown'),
             request.META.get('HTTP_REFERER', 'none'),
         )
-        try:
-            html = render_to_string('errors/subdomain_404.html', {
-                'subdomain': label,
-                'base_domain': self.base_domain,
-            })
-            return HttpResponseNotFound(html)
-        except Exception:
-            return HttpResponseNotFound(
-                f'<h1>Not found</h1>'
-                f'<p>No tournament or workspace exists at '
-                f'<strong>{label}.{self.base_domain}</strong>.</p>'
-                f'<p><a href="https://{self.base_domain}/">Go to NekoTab '
-                f'home</a></p>'
-            )
+        return unknown_subdomain_response(request, label, self.base_domain, 'Not found')

@@ -76,6 +76,9 @@
     {% if tournament %}
       {% if pref.search_engine_indexing != "all" %}
         <meta name="robots" content="noindex">
+      {% else %}
+        {% tournament_indexable tournament as indexable %}
+        {% if not indexable %}<meta name="robots" content="noindex, follow">{% endif %}
       {% endif %}
     {% endif %}
   {% endblock %}

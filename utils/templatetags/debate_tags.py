@@ -216,9 +216,38 @@ def roundurl(parser, token):
     return RoundURLNode(*args)
 
 
+@register.simple_tag
+def tournament_indexable(tournament):
+    """Whether search engines should index this tournament's pages: the same content
+    threshold as its home page (listed, with teams and results). Unlisted or empty
+    tournaments were noindex on the home page but indexable everywhere else, which
+    filled Search Console with thousands of thin "crawled, not indexed" and
+    duplicate pages. Cached for 15 minutes; True when the NekoTab content app is absent."""
+    if tournament is None or not getattr(tournament, 'pk', None):
+        return True
+    from django.core.cache import cache
+    key = 'seo:indexable:%s' % tournament.pk
+    value = cache.get(key)
+    if value is None:
+        try:
+            from content.templatetags.content_tags import content_threshold_met
+        except ImportError:
+            return True
+        try:
+            value = bool(content_threshold_met(tournament))
+        except Exception:
+            value = True
+        cache.set(key, value, 900)
+    return value
+
+
 @register.simple_tag(takes_context=True)
 def person_display_name(context, person):
     # If returned directly from the object it will have to lookup tournament
+    if person is None:
+        # e.g. a ballot position whose speaker was never filled in or was deleted later:
+        # show a dash rather than 500 the whole scoresheet page.
+        return "—"
     return person.get_public_name(context['tournament'])
 
 

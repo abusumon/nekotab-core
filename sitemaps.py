@@ -125,18 +125,28 @@ class TournamentSitemap(Sitemap):
 
     def items(self):
         try:
-            # .public() excludes demos — submitting URLs that delete themselves
-            # within hours is a steady drip of 404s at the search engines.
-            return Tournament.objects.public()
+            # .real() excludes demos (URLs that delete themselves within hours are a
+            # steady drip of 404s) and empty shells (no teams or debates: thin pages
+            # that get crawled and then not indexed). Only listed tournaments.
+            return Tournament.objects.real().filter(is_listed=True).order_by('-id')
         except (FieldError, DatabaseError):
             logger.exception("Failed to build tournament sitemap queryset; returning empty list.")
             return []
 
     def location(self, obj):
-        # When subdomain routing is enabled, sitemaps should still use
-        # path-based URLs since the sitemap XML is served from the main domain.
-        # Search engines will discover the subdomain via canonical tags.
         return f"/{obj.slug}/"
+
+    def get_urls(self, page=1, site=None, protocol=None):
+        # A tournament lives on its own subdomain and /<slug>/ on the main site only
+        # 301s there, so listing the path made every entry a "page with redirect".
+        # List the final address. (A sitemap may list other subdomains of a
+        # domain-verified Search Console property.)
+        urls = super().get_urls(page=page, site=site, protocol=protocol)
+        base = getattr(settings, 'SUBDOMAIN_BASE_DOMAIN', '')
+        if base and getattr(settings, 'SUBDOMAIN_TOURNAMENTS_ENABLED', False):
+            for url in urls:
+                url['location'] = f"https://{url['item'].slug}.{base}/"
+        return urls
 
     def lastmod(self, obj):
         # Use updated field if present; else None
@@ -151,7 +161,9 @@ class MotionBankSitemap(Sitemap):
     def items(self):
         try:
             from motionbank.models import MotionEntry
-            return MotionEntry.objects.filter(is_approved=True).order_by('-created_at')
+            from motionbank.seo import primary_ids
+            # One URL per motion text: copies point their canonical at the primary entry.
+            return MotionEntry.objects.filter(is_approved=True, pk__in=primary_ids()).order_by('-created_at')
         except (FieldError, DatabaseError):
             logger.exception("Failed to build motionbank sitemap queryset; returning empty list.")
             return []
