@@ -147,6 +147,55 @@ def _pct_delta(current, previous):
     return round((current - previous) * 100.0 / previous, 1)
 
 
+#: Visits that arrived from an AI assistant: the referrer host it sends, or the
+#: utm_source it appends to the links it cites (ChatGPT adds utm_source=chatgpt.com).
+AI_REFERRAL_SOURCES = [
+    ('ChatGPT', ('chatgpt.com', 'chat.openai.com'), 'utm_source=chatgpt.com'),
+    ('Perplexity', ('perplexity.ai',), 'utm_source=perplexity'),
+    ('Claude', ('claude.ai',), 'utm_source=claude'),
+    ('Gemini', ('gemini.google.com', 'bard.google.com'), 'utm_source=gemini'),
+    ('Copilot', ('copilot.microsoft.com', 'copilot.cloud.microsoft'), 'utm_source=copilot'),
+    ('DeepSeek', ('chat.deepseek.com',), 'utm_source=deepseek'),
+    ('Grok', ('grok.com',), 'utm_source=grok'),
+    ('Meta AI', ('meta.ai',), 'utm_source=meta'),
+]
+
+
+def classify_ai_referral(referer, full_url):
+    """The assistant a visit came from, or None. First match wins."""
+    referer, full_url = (referer or '').lower(), (full_url or '').lower()
+    for name, hosts, utm in AI_REFERRAL_SOURCES:
+        if utm in full_url or any(host in referer for host in hosts):
+            return name
+    return None
+
+
+def _ai_referral_stats(since):
+    """Visits per assistant and the pages they landed on, since `since`.
+
+    One pass over the period: the database narrows to rows that mention any
+    assistant (few), then Python attributes each to exactly one source.
+    """
+    from collections import Counter
+    q = Q()
+    for _name, hosts, utm in AI_REFERRAL_SOURCES:
+        q |= Q(full_url__icontains=utm)
+        for host in hosts:
+            q |= Q(referer__icontains=host)
+    sources, landing = Counter(), Counter()
+    rows = PageView.objects.filter(timestamp__gte=since).filter(q).values_list('referer', 'full_url', 'path')
+    for referer, full_url, path in rows.iterator():
+        name = classify_ai_referral(referer, full_url)
+        if name:
+            sources[name] += 1
+            landing[path] += 1
+    return {
+        'sources': [{'source': n, 'count': c} for n, c in sources.most_common()],
+        'total': sum(sources.values()),
+        'landing': landing.most_common(8),
+    }
+
+
 @method_decorator(cache_page(60), name='dispatch')
 class DashboardView(SuperuserRequiredMixin, TemplateView):
     """Main analytics dashboard.
@@ -441,6 +490,7 @@ class DashboardView(SuperuserRequiredMixin, TemplateView):
             count=Count('id')
         ).order_by('-count')[:10]
         context['referrer_stats'] = referrers
+        context['ai_referral_stats'] = _ai_referral_stats(now - timedelta(days=30))
 
         # === USER SIGNUP COUNTRIES (inferred from first pageview per user) ===
         from django.db.models import Min

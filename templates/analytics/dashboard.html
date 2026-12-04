@@ -267,7 +267,7 @@ input[type=file] {font:inherit;font-size:12.5px;color:var(--ink-2);width:100%}
       </section>
     </div>
 
-    <div class="row r-3">
+    <div class="row r-2e">
       <section class="card">
         <header><h2>Top pages</h2><span class="meta">7 days</span></header>
         <table><tbody>
@@ -296,6 +296,18 @@ input[type=file] {font:inherit;font-size:12.5px;color:var(--ink-2);width:100%}
           {% for r in referrer_stats %}
           <tr><td class="path" title="{{ r.referer }}">{{ r.referer }}</td><td class="n">{{ r.count }}</td></tr>
           {% empty %}<tr><td class="empty">Direct traffic only.</td></tr>{% endfor %}
+        </tbody></table>
+      </section>
+
+      <section class="card">
+        <header><h2>From AI assistants</h2><span class="meta">30 days · {{ ai_referral_stats.total }} visits</span></header>
+        <table><tbody>
+          {% for r in ai_referral_stats.sources %}
+          <tr><td>{{ r.source }}</td><td class="n">{{ r.count }}</td></tr>
+          {% empty %}<tr><td class="empty">No visits from ChatGPT, Perplexity, Claude, Gemini or Copilot yet.</td></tr>{% endfor %}
+          {% for path, n in ai_referral_stats.landing %}
+          <tr><td class="path" title="{{ path }}">→ {{ path }}</td><td class="n">{{ n }}</td></tr>
+          {% endfor %}
         </tbody></table>
       </section>
     </div>
