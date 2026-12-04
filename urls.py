@@ -124,6 +124,7 @@ urlpatterns = [
             'static': StaticViewSitemap,
             'tournaments': TournamentSitemap,
             'motions': MotionBankSitemap,
+            'motion-hubs': import_string('motionbank.sitemaps.MotionHubSitemap'),
             'events': TicketEventSitemap,
             'articles': LearnArticleSitemap,
             'trust': TrustPagesSitemap,
@@ -273,6 +274,8 @@ urlpatterns = [
     path('motions/api/',
         motionbank_views.MotionsAPIView.as_view(),
         name='motions-api'),
+    # Crawlable topic / format / year / tournament pages over the same motions.
+    path('motions/', include('motionbank.hub_urls')),
 
     # Global Motion Bank (legacy DB-backed) at /motions-bank/
     path('motions-bank/',
