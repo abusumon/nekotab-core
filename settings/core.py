@@ -665,6 +665,12 @@ if 'portal' in TABBYCAT_APPS:
         'schedule': crontab(hour=17, minute=0),
         'options': {'queue': 'notifications'},
     }
+    # Weekly Debate: closes Thursday 21:00 Dhaka, tallies, opens the next motion.
+    CELERY_BEAT_SCHEDULE['portal-weekly-tick'] = {
+        'task': 'portal.tasks.weekly_tick',
+        'schedule': crontab(minute='*/15'),
+        'options': {'queue': 'notifications'},
+    }
 
 # ==============================================================================
 # Encryption

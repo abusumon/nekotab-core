@@ -33,7 +33,7 @@ PROHIBITED_TOURNAMENT_SLUGS = [
     '__debug__', 'static', 'style', 'i18n', 'jsi18n',  # Misc
     'forum', 'motions-bank',  # Global apps
     'analytics', 'campaigns',  # Admin apps
-    'mcp', 'oauth', 'agent', '.well-known', 'emet', 'portal', 'team', 'competitions', 'join', 'club',  # AI connector, OAuth, NekoTab portal
+    'mcp', 'oauth', 'agent', '.well-known', 'emet', 'portal', 'team', 'competitions', 'join', 'club', 'weekly', 'debaters',  # AI connector, OAuth, NekoTab portal
 ]
 
 
@@ -432,6 +432,41 @@ def get_showcase_tournaments(limit=SHOWCASE_MAX):
     rows.sort(key=_key)
 
     cache.set(SHOWCASE_CACHE_KEY, rows, SHOWCASE_CACHE_TTL)
+    return rows[:limit]
+
+
+LIVE_CACHE_KEY = 'homepage:live:v1'
+LIVE_CACHE_TTL = 300  # seconds
+#: A tournament counts as live when its event dates cover today, or when a
+#: ballot was entered in the last 36 hours: most tournaments never set dates.
+LIVE_MAX = 12
+
+
+def get_live_tournaments(limit=LIVE_MAX):
+    """Showcase rows for tournaments running now, most recently active first."""
+    from django.core.cache import cache
+    cached = cache.get(LIVE_CACHE_KEY)
+    if cached is not None:
+        return cached[:limit]
+    import datetime as _dt
+    from django.db.models import Max
+    from django.utils import timezone as _tz
+    rows = []
+    try:
+        from results.models import BallotSubmission
+        since = _tz.now() - _dt.timedelta(hours=36)
+        recent = dict(BallotSubmission.objects.filter(timestamp__gte=since)
+                      .values_list('debate__round__tournament_id')
+                      .annotate(last=Max('timestamp')))
+        for r in get_showcase_tournaments():
+            if r['status'] == 'live' or r['id'] in recent:
+                rows.append(dict(r, last_activity=recent.get(r['id'])))
+        far = _tz.now() - _dt.timedelta(days=3650)
+        rows.sort(key=lambda r: r['last_activity'] or far, reverse=True)
+    except Exception:
+        logger.exception('Could not build the live tournament list; showing none')
+        return []
+    cache.set(LIVE_CACHE_KEY, rows, LIVE_CACHE_TTL)
     return rows[:limit]
 
 
