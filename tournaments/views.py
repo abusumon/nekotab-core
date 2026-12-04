@@ -149,9 +149,8 @@ class PublicSiteIndexView(WarnAboutDatabaseUseMixin, WarnAboutLegacySendgridConf
         # Featured tournaments for the public showcase. Cached and hard-capped
         # inside the helper, so this stays a constant-cost addition to the
         # busiest page on the site however many get featured.
-        from .models import get_homepage_stats, get_live_tournaments, get_showcase_tournaments
+        from .models import get_homepage_stats, get_showcase_tournaments
         kwargs['showcase_tournaments'] = get_showcase_tournaments()
-        kwargs['live_tournaments'] = get_live_tournaments()
         kwargs['homepage_stats'] = get_homepage_stats()
         kwargs['premium_enabled'] = _premium_gate_on()
         if user.is_authenticated:
