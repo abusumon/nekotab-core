@@ -55,6 +55,9 @@
   .mk .btn-lg { min-height: 52px; padding: 0 24px; font-size: 1.05rem; }
   .mk .btn-sm { min-height: 36px; padding: 0 12px; font-size: .9rem; }
   .mk .btn-primary { background: var(--marine); color: #fff; }
+  .mk .btn-marine, .mk a.btn-marine { background: var(--marine); color: #fff; }  /* beats `.mk a` so the label isn't marine-on-marine */
+  .mk .btn-marine:hover, .mk a.btn-marine:hover { background: var(--marine-hover); color: #fff; }
+  .mk a.btn-white { color: #000; }
   .mk .btn-primary:hover { background: var(--marine-hover); color: #fff; }
   .mk .btn-outline-primary { border-color: var(--marine); color: var(--marine); background: #fff; }
   .mk .btn-outline-primary:hover { background: var(--marine); color: #fff; }
