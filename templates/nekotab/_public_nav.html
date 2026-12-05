@@ -16,6 +16,15 @@
              padding: 8px 12px; border-radius: 9px; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .nkp-links a:hover, .nkp-end a:hover, .nkp-end button:hover { color: #fff; background: #18181b; }
   .nkp-links a[aria-current="page"] { color: #fff; background: #18181b; }
+  .nkp-count { font-size: .7rem; font-weight: 800; color: #fff; background: #16a34a; border-radius: 99px; padding: 1px 7px; margin-left: 2px; font-variant-numeric: tabular-nums; }
+  .nkp-dd { position: relative; }
+  .nkp-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 240px; padding: 6px; margin-top: 2px; background: #0b0b0d;
+              border: 1px solid #27272a; border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.7); z-index: 60; }
+  .nkp-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+  .nkp-dd:hover .nkp-menu, .nkp-dd:focus-within .nkp-menu { display: block; }
+  .nkp-links .nkp-menu a { display: block; padding: 9px 11px; border-radius: 8px; line-height: 1.3; }
+  .nkp-menu b { display: block; color: #fff; font-weight: 600; font-size: .92rem; }
+  .nkp-menu small { display: block; color: #a1a1aa; font-size: .78rem; }
   .nkp-soon { font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9db8ff;
               border: 1px solid #23407a; border-radius: 99px; padding: 1px 7px; }
   .nkp-new { font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff;
@@ -28,6 +37,13 @@
                 color: #fff; cursor: pointer; align-items: center; justify-content: center; }
   .nkp-burger svg { width: 20px; height: 20px; }
   .nkp-panel { display: none; }
+  @media (min-width: 1081px) and (max-width: 1260px) {
+    .nkp-logo { margin-right: 6px; }
+    .nkp-links, .nkp-end { gap: 0; }
+    .nkp-links > a, .nkp-links > .nkp-dd > a, .nkp-end a, .nkp-end button { padding: 8px 8px; }
+    .nkp-links .nkp-soon, .nkp-links .nkp-new { display: none; }
+    .nkp-end a.nkp-cta { padding: 9px 12px; margin-left: 2px; }
+  }
   @media (max-width: 1080px) {
     .nkp-links, .nkp-end { display: none; }
     .nkp-burger { display: inline-flex; }
@@ -47,6 +63,14 @@
     <nav class="nkp-links" aria-label="Main">
       {% if nav_competitions %}<a href="/competitions/" {% if nav_active == 'competitions' %}aria-current="page"{% endif %}>Competitions{% if nav_competitions_new %} <span class="nkp-new">New</span>{% endif %}</a>{% endif %}
       <a href="{% url 'motions' %}" {% if nav_active == 'motions' %}aria-current="page"{% endif %}>Motion Bank</a>
+      <div class="nkp-dd">
+        <a href="/weekly/" {% if nav_active == 'weekly' or request.path|slice:":8" == '/weekly/' %}aria-current="page"{% endif %}>Weekly Debate{% if weekly_home.texts %} <span class="nkp-count" title="{{ weekly_home.texts }} responses this week">{{ weekly_home.texts }}</span>{% else %} <span class="nkp-new">Live</span>{% endif %}</a>
+        <div class="nkp-menu">
+          <a href="/weekly/"><b>This week's motion</b><small>{% if weekly_home.texts %}{{ weekly_home.texts }} response{{ weekly_home.texts|pluralize }} so far{% else %}Be the first to respond{% endif %}</small></a>
+          <a href="/weekly/leaderboard/"><b>Leaderboard</b><small>All-time standings</small></a>
+          <a href="/weekly/winners/"><b>Past winners</b><small>Every week's top three</small></a>
+        </div>
+      </div>
       <a href="/tools/debate-timer/" {% if request.path == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
       <a href="/emet/about/" {% if nav_active == 'emet' %}aria-current="page"{% endif %}>Emet <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
       <a href="{% url 'pricing' %}" {% if nav_active == 'pricing' %}aria-current="page"{% endif %}>Pricing <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
@@ -69,6 +93,8 @@
   <div class="nkp-panel" id="nkp-panel">
     {% if nav_competitions %}<a href="/competitions/">Competitions{% if nav_competitions_new %} <span class="nkp-new">New</span>{% endif %}</a>{% endif %}
     <a href="{% url 'motions' %}">Motion Bank</a>
+    <a href="/weekly/">Weekly Debate{% if weekly_home.texts %} <span class="nkp-count">{{ weekly_home.texts }} responses</span>{% else %} <span class="nkp-new">Live</span>{% endif %}</a>
+    <a href="/weekly/leaderboard/">Weekly leaderboard</a>
     <a href="/tools/debate-timer/">NekoTimer</a>
     <a href="/emet/about/">Emet <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
     <a href="{% url 'pricing' %}">Pricing <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
