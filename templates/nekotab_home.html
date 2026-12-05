@@ -75,7 +75,12 @@
     .hero h1 span { color: #9db8ff; }
     /* Weekly Debate hero (private portal app): motion card, two actions, NekoTimer */
     .wk .wrap { max-width: 920px; }
-    .wk h1.eyebrow { font-size: .82rem; margin: 0 auto 22px; letter-spacing: 0; line-height: 1.4; font-weight: 600; }
+    .hero.wk { padding-top: clamp(36px, 6vw, 72px); }
+    .hero h1.wk-brand { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 20px); margin: 0 auto 12px;
+                        font-size: clamp(2.8rem, 9vw, 5.4rem); line-height: 1; letter-spacing: -.045em; font-weight: 800; }
+    .wk-brand img { width: clamp(52px, 8.5vw, 88px); height: auto; }
+    .hero h1.wk-brand span { color: #fff; }
+    .wk-tag { color: #9db8ff; font-weight: 600; font-size: clamp(.95rem, 2.2vw, 1.12rem); margin: 0 0 clamp(26px, 4vw, 40px); }
     .wk-card { background: #fff; color: #0a0a0a; border-radius: 22px; padding: clamp(24px, 4.5vw, 44px); max-width: 860px; margin: 0 auto;
                box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
     .wk-label { display: block; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #0b3d91; margin: 0 0 14px; }
@@ -202,7 +207,8 @@
     {% with w=weekly_home %}
     <section class="hero wk" aria-labelledby="hero-title">
       <div class="wrap">
-        <h1 id="hero-title" class="eyebrow"><i aria-hidden="true"></i>NekoTab Weekly Debate</h1>
+        <h1 id="hero-title" class="wk-brand"><img src="{% static 'logo.png' %}" alt="" width="84" height="84"><span>NekoTab</span></h1>
+        <p class="wk-tag">Weekly Debate · a free online debate competition</p>
         <div class="wk-card">
           <span class="wk-label">This week's motion · {{ w.writing_opens|timezone:"Asia/Dhaka"|date:"j M" }} to {{ w.closes_at|timezone:"Asia/Dhaka"|date:"j M" }}</span>
           <a class="wk-motion" href="/weekly/">{{ w.motion }}</a>

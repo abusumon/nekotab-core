@@ -1,62 +1,98 @@
 {% load static %}{% comment %}
   The public site's top bar: home, team, Emet and pricing pages all include it,
-  so the menu is the same everywhere. Black bar, white text, marine for the one
-  main action. Self-contained (own styles and script) because the pages that
-  include it each own their <head>.
+  so the menu is the same everywhere. Self-contained (own styles and script)
+  because the pages that include it each own their <head>.
+
+  Five things on the bar, everything else one level down: Motion Bank, Weekly
+  Debate (menu), NekoTimer, Emet, Pricing, and More (tools, about). No counters
+  or badges on the bar itself; the active page gets a thin underline.
 {% endcomment %}
 <style>
-  .nkp-nav { position: sticky; top: 0; z-index: 300; background: #000; color: #fff; border-bottom: 1px solid #1f1f23;
+  .nkp-nav { position: sticky; top: 0; z-index: 300; color: #fff; background: rgba(0,0,0,.94);
+             -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px);
+             border-bottom: 1px solid rgba(255,255,255,.08);
              font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .nkp-nav * { box-sizing: border-box; }
-  .nkp-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 16px; height: 64px; display: flex; align-items: center; gap: 8px; }
-  .nkp-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.12rem; margin-right: 18px; }
+  .nkp-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; gap: 6px; }
+  .nkp-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800;
+              font-size: 1.1rem; letter-spacing: -.01em; margin-right: 22px; flex-shrink: 0; }
   .nkp-logo img { width: 28px; height: 28px; }
-  .nkp-links { display: flex; align-items: center; gap: 4px; }
-  .nkp-links a, .nkp-end a, .nkp-end button { color: #d4d4d8; text-decoration: none; font: inherit; font-size: .94rem; font-weight: 500;
-             padding: 8px 12px; border-radius: 9px; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .nkp-links a:hover, .nkp-end a:hover, .nkp-end button:hover { color: #fff; background: #18181b; }
-  .nkp-links a[aria-current="page"] { color: #fff; background: #18181b; }
-  .nkp-count { font-size: .7rem; font-weight: 800; color: #fff; background: #16a34a; border-radius: 99px; padding: 1px 7px; margin-left: 2px; font-variant-numeric: tabular-nums; }
+  .nkp-links { display: flex; align-items: center; gap: 2px; height: 100%; }
+  .nkp-links > a, .nkp-links > .nkp-dd > .nkp-top { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 40px;
+              padding: 0 12px; border-radius: 10px; color: #a1a1aa; text-decoration: none; font: inherit; font-size: .92rem; font-weight: 500;
+              background: none; border: 0; cursor: pointer; white-space: nowrap; transition: color .15s, background .15s; }
+  .nkp-links > a:hover, .nkp-links > .nkp-dd > .nkp-top:hover, .nkp-dd.open > .nkp-top { color: #fff; background: rgba(255,255,255,.06); }
+  .nkp-links [aria-current="page"] { color: #fff !important; }
+  .nkp-links [aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -12px; height: 2px;
+              border-radius: 2px; background: #5b8cff; }
+  /* The one badge left on the bar: a competition that has just been published. */
+  .nkp-new { font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #0B3D91;
+             border-radius: 99px; padding: 2px 7px; line-height: 1.4; }
+  .nkp-chev { width: 14px; height: 14px; opacity: .7; transition: transform .15s; }
   .nkp-dd { position: relative; }
-  .nkp-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 240px; padding: 6px; margin-top: 2px; background: #0b0b0d;
-              border: 1px solid #27272a; border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.7); z-index: 60; }
-  .nkp-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
-  .nkp-dd:hover .nkp-menu, .nkp-dd:focus-within .nkp-menu { display: block; }
-  .nkp-links .nkp-menu a { display: block; padding: 9px 11px; border-radius: 8px; line-height: 1.3; }
-  .nkp-menu b { display: block; color: #fff; font-weight: 600; font-size: .92rem; }
-  .nkp-menu small { display: block; color: #a1a1aa; font-size: .78rem; }
-  .nkp-soon { font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9db8ff;
-              border: 1px solid #23407a; border-radius: 99px; padding: 1px 7px; }
-  .nkp-new { font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff;
-             background: #0B3D91; border-radius: 99px; padding: 2px 7px; }
-  .nkp-end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .nkp-dd:hover .nkp-chev, .nkp-dd.open .nkp-chev { transform: rotate(180deg); }
+  .nkp-menu { display: none; position: absolute; top: calc(100% + 10px); left: -8px; width: 300px; padding: 6px; background: #0b0b0d;
+              border: 1px solid #27272a; border-radius: 14px; box-shadow: 0 24px 48px -16px rgba(0,0,0,.8); z-index: 60; }
+  .nkp-menu.end { left: auto; right: -8px; }
+  .nkp-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+  .nkp-dd:hover > .nkp-menu, .nkp-dd:focus-within > .nkp-menu, .nkp-dd.open > .nkp-menu { display: block; }
+  .nkp-menu a { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 10px; color: #fff; text-decoration: none; }
+  .nkp-menu a:hover { background: #18181b; }
+  .nkp-ic { width: 34px; height: 34px; border-radius: 9px; background: #141418; border: 1px solid #27272a; display: grid; place-items: center; flex-shrink: 0; }
+  .nkp-ic svg { width: 17px; height: 17px; color: #9db8ff; }
+  .nkp-menu b { display: block; font-weight: 600; font-size: .9rem; line-height: 1.3; }
+  .nkp-menu small { display: block; color: #a1a1aa; font-size: .78rem; line-height: 1.35; margin-top: 1px; }
+  .nkp-menu hr { border: 0; border-top: 1px solid #1f1f23; margin: 6px 4px; }
+  .nkp-end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
   .nkp-end form { margin: 0; }
-  .nkp-end a.nkp-cta { background: #0B3D91; color: #fff; font-weight: 600; padding: 9px 16px; margin-left: 6px; }
-  .nkp-end a.nkp-cta:hover { background: #0e4bb3; }
-  .nkp-burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #27272a; background: #0a0a0a;
+  .nkp-end > a.nkp-plain { color: #d4d4d8; text-decoration: none; font-size: .92rem; font-weight: 500; padding: 0 12px; height: 40px;
+              display: inline-flex; align-items: center; border-radius: 10px; white-space: nowrap; }
+  .nkp-end > a.nkp-plain:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .nkp-cta { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 999px; background: #0B3D91;
+             color: #fff !important; text-decoration: none; font-size: .9rem; font-weight: 600; white-space: nowrap;
+             box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: background .15s; }
+  .nkp-cta:hover { background: #0e4bb3; }
+  .nkp-cta svg { width: 15px; height: 15px; }
+  .nkp-av { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #3f3f46; background: #18181b; color: #fff; font: inherit;
+            font-weight: 700; font-size: .85rem; cursor: pointer; display: grid; place-items: center; }
+  .nkp-av:hover, .nkp-dd.open > .nkp-av { border-color: #5b8cff; }
+  .nkp-who { padding: 8px 10px 10px; border-bottom: 1px solid #1f1f23; margin-bottom: 6px; }
+  .nkp-who b { font-size: .9rem; } .nkp-who small { overflow-wrap: anywhere; }
+  .nkp-menu button.nkp-item { display: flex; width: 100%; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; color: #fff;
+            background: none; border: 0; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .nkp-menu button.nkp-item:hover { background: #18181b; }
+  .nkp-burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid #27272a; background: transparent;
                 color: #fff; cursor: pointer; align-items: center; justify-content: center; }
   .nkp-burger svg { width: 20px; height: 20px; }
+  .nkp-burger .x { display: none; } .nkp-nav.open .nkp-burger .x { display: block; } .nkp-nav.open .nkp-burger .bars { display: none; }
   .nkp-panel { display: none; }
-  @media (min-width: 1081px) and (max-width: 1260px) {
-    .nkp-logo { margin-right: 6px; }
-    .nkp-links, .nkp-end { gap: 0; }
-    .nkp-links > a, .nkp-links > .nkp-dd > a, .nkp-end a, .nkp-end button { padding: 8px 8px; }
-    .nkp-links .nkp-soon, .nkp-links .nkp-new { display: none; }
-    .nkp-end a.nkp-cta { padding: 9px 12px; margin-left: 2px; }
+  @media (min-width: 1081px) and (max-width: 1220px) {
+    .nkp-logo { margin-right: 10px; }
+    .nkp-links > a, .nkp-links > .nkp-dd > .nkp-top { padding: 0 9px; }
+    .nkp-end > a.nkp-plain { padding: 0 9px; }
   }
   @media (max-width: 1080px) {
     .nkp-links, .nkp-end { display: none; }
     .nkp-burger { display: inline-flex; }
-    .nkp-panel { border-top: 1px solid #1f1f23; padding: 8px 16px 16px; }
-    .nkp-nav.open .nkp-panel { display: grid; gap: 2px; }
+    .nkp-nav.open { background: #000; }
+    .nkp-panel { border-top: 1px solid #1f1f23; padding: 6px 16px 18px; max-height: calc(100vh - 64px); overflow-y: auto; }
+    .nkp-nav.open .nkp-panel { display: block; }
+    .nkp-sec { padding: 10px 0 6px; border-bottom: 1px solid #1f1f23; }
+    .nkp-sec:last-of-type { border-bottom: 0; }
+    .nkp-sec h3 { margin: 4px 10px 6px; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #71717a; }
     .nkp-panel a, .nkp-panel button { color: #e4e4e7; text-decoration: none; font: inherit; font-weight: 500; text-align: left; background: none; border: 0;
-                 padding: 12px 10px; border-radius: 10px; min-height: 46px; display: flex; align-items: center; gap: 8px; cursor: pointer; width: 100%; }
+                 padding: 11px 10px; border-radius: 10px; min-height: 46px; display: flex; align-items: center; gap: 10px; cursor: pointer; width: 100%; }
     .nkp-panel a:hover, .nkp-panel button:hover { background: #18181b; }
-    .nkp-panel hr { border: 0; border-top: 1px solid #1f1f23; margin: 6px 0; }
+    .nkp-panel a[aria-current="page"] { color: #fff; background: #141418; }
+    .nkp-panel svg { width: 18px; height: 18px; color: #9db8ff; flex-shrink: 0; }
     .nkp-panel form { margin: 0; }
-    .nkp-panel a.nkp-cta { background: #0B3D91; color: #fff; justify-content: center; font-weight: 600; margin-top: 6px; }
+    .nkp-panel .nkp-acts { display: grid; gap: 8px; padding-top: 12px; }
+    .nkp-panel a.nkp-cta { justify-content: center; height: 48px; width: 100%; background: #0B3D91; border-radius: 999px; font-weight: 600; }
+    .nkp-panel a.nkp-cta:hover { background: #0e4bb3; }
+    .nkp-panel a.nkp-ghost { justify-content: center; border: 1px solid #27272a; border-radius: 999px; min-height: 48px; }
   }
 </style>
+{% with wp=weekly_home.phase %}
 <header class="nkp-nav" id="nkp-nav">
   <div class="nkp-nav-in">
     <a class="nkp-logo" href="/" aria-label="NekoTab home"><img src="{% static 'logo.png' %}" alt="" width="28" height="28">NekoTab</a>
@@ -64,63 +100,121 @@
       {% if nav_competitions %}<a href="/competitions/" {% if nav_active == 'competitions' %}aria-current="page"{% endif %}>Competitions{% if nav_competitions_new %} <span class="nkp-new">New</span>{% endif %}</a>{% endif %}
       <a href="{% url 'motions' %}" {% if nav_active == 'motions' %}aria-current="page"{% endif %}>Motion Bank</a>
       <div class="nkp-dd">
-        <a href="/weekly/" {% if nav_active == 'weekly' or request.path|slice:":8" == '/weekly/' %}aria-current="page"{% endif %}>Weekly Debate{% if weekly_home.texts %} <span class="nkp-count" title="{{ weekly_home.texts }} responses this week">{{ weekly_home.texts }}</span>{% else %} <span class="nkp-new">Live</span>{% endif %}</a>
+        <a class="nkp-top" href="/weekly/" {% if nav_active == 'weekly' or request.path|slice:":8" == '/weekly/' or request.path == '/online-debate-competition/' %}aria-current="page"{% endif %}>Weekly Debate
+          <svg class="nkp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
         <div class="nkp-menu">
-          <a href="/weekly/"><b>This week's motion</b><small>{% if weekly_home.texts %}{{ weekly_home.texts }} response{{ weekly_home.texts|pluralize }} so far{% else %}Be the first to respond{% endif %}</small></a>
-          <a href="/weekly/leaderboard/"><b>Leaderboard</b><small>All-time standings</small></a>
-          <a href="/weekly/winners/"><b>Past winners</b><small>Every week's top three</small></a>
-          <a href="/online-debate-competition/"><b>How it works</b><small>The free weekly online competition</small></a>
+          <a href="/weekly/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span><b>This week's motion</b><small>{% if wp == 'writing' %}Submissions open until Sunday night{% elif wp == 'voting' %}Voting is open until Thursday{% elif wp == 'preview' %}Submissions open on Friday{% else %}Read it and take a side{% endif %}</small></span></a>
+          <a href="/weekly/leaderboard/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
+            <span><b>Leaderboard</b><small>All-time standings</small></span></a>
+          <a href="/weekly/winners/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14.5-1.5 7 5-3 5 3-1.5-7"/></svg></span>
+            <span><b>Past winners</b><small>Every week's top three</small></span></a>
+          <a href="/online-debate-competition/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <span><b>How it works</b><small>A free online debate competition, every week</small></span></a>
         </div>
       </div>
       <a href="/tools/debate-timer/" {% if request.path|slice:":20" == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
-      <a href="/emet/about/" {% if nav_active == 'emet' %}aria-current="page"{% endif %}>Emet <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
-      <a href="{% url 'pricing' %}" {% if nav_active == 'pricing' %}aria-current="page"{% endif %}>Pricing <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
-      <a href="/team/" {% if nav_active == 'team' %}aria-current="page"{% endif %}>Behind NekoTab</a>
+      <a href="/emet/about/" {% if nav_active == 'emet' %}aria-current="page"{% endif %}>Emet</a>
+      <a href="{% url 'pricing' %}" {% if nav_active == 'pricing' %}aria-current="page"{% endif %}>Pricing</a>
+      <div class="nkp-dd">
+        <button class="nkp-top" type="button" aria-haspopup="true" aria-expanded="false" {% if nav_active == 'team' %}aria-current="page"{% endif %}>More
+          <svg class="nkp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nkp-menu">
+          <a href="/motions/random/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg></span>
+            <span><b>Random motion</b><small>A real motion for practice, one tap at a time</small></span></a>
+          <a href="/import-from-calicotab/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+            <span><b>Import from CalicoTab</b><small>Paste a link, get the whole tournament</small></span></a>
+          <a href="/debate-tournament-analyzer/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <span><b>Tournament analyzer</b><small>Motion balance, standings and the break</small></span></a>
+          <a href="/tools/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+            <span><b>All tools</b><small>CSV import, XML analyser and more</small></span></a>
+          <hr>
+          <a href="/team/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span><b>Behind NekoTab</b><small>The people who build it</small></span></a>
+        </div>
+      </div>
     </nav>
     <div class="nkp-end">
       {% if user.is_authenticated %}
-        <a href="/me/">Dashboard</a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
-        <a class="nkp-cta" href="{% url 'tournament-create' %}">Create tournament</a>
+        <a class="nkp-plain" href="/me/">Dashboard</a>
+        <div class="nkp-dd">
+          <button class="nkp-av" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">{{ user.first_name|default:user.username|first|upper }}</button>
+          <div class="nkp-menu end">
+            <div class="nkp-who"><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.email }}</small></div>
+            <a href="/me/"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span><b>Dashboard</b><small>Your tournaments and tools</small></span></a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nkp-item" type="submit"><span class="nkp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>Log out</button></form>
+          </div>
+        </div>
+        <a class="nkp-cta" href="{% url 'tournament-create' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create tournament</a>
       {% else %}
-        <a href="{% url 'login' %}">Log in</a>
-        <a class="nkp-cta" href="{% url 'register-tournament' %}">Create tournament</a>
+        <a class="nkp-plain" href="{% url 'login' %}">Log in</a>
+        <a class="nkp-cta" href="{% url 'register-tournament' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create tournament</a>
       {% endif %}
     </div>
     <button class="nkp-burger" type="button" aria-controls="nkp-panel" aria-expanded="false" aria-label="Menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </div>
   <div class="nkp-panel" id="nkp-panel">
-    {% if nav_competitions %}<a href="/competitions/">Competitions{% if nav_competitions_new %} <span class="nkp-new">New</span>{% endif %}</a>{% endif %}
-    <a href="{% url 'motions' %}">Motion Bank</a>
-    <a href="/weekly/">Weekly Debate{% if weekly_home.texts %} <span class="nkp-count">{{ weekly_home.texts }} responses</span>{% else %} <span class="nkp-new">Live</span>{% endif %}</a>
-    <a href="/weekly/leaderboard/">Weekly leaderboard</a>
-    <a href="/tools/debate-timer/">NekoTimer</a>
-    <a href="/emet/about/">Emet <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
-    <a href="{% url 'pricing' %}">Pricing <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
-    <a href="/team/">Behind NekoTab</a>
-    <hr>
-    {% if user.is_authenticated %}
+    <div class="nkp-sec"><h3>Debate</h3>
+      {% if nav_competitions %}<a href="/competitions/">Competitions{% if nav_competitions_new %} <span class="nkp-new">New</span>{% endif %}</a>{% endif %}
+      <a href="{% url 'motions' %}" {% if nav_active == 'motions' %}aria-current="page"{% endif %}>Motion Bank</a>
+      <a href="/weekly/" {% if request.path|slice:":8" == '/weekly/' %}aria-current="page"{% endif %}>Weekly Debate</a>
+      <a href="/weekly/leaderboard/">Weekly leaderboard</a>
+      <a href="/tools/debate-timer/" {% if request.path|slice:":20" == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
+      <a href="/motions/random/">Random motion</a>
+    </div>
+    <div class="nkp-sec"><h3>Run a tournament</h3>
+      <a href="/emet/about/">Emet, the AI tab assistant</a>
+      <a href="{% url 'pricing' %}">Pricing</a>
+      <a href="/import-from-calicotab/">Import from CalicoTab</a>
+      <a href="/debate-tournament-analyzer/">Tournament analyzer</a>
+    </div>
+    <div class="nkp-sec"><h3>NekoTab</h3>
+      <a href="/team/">Behind NekoTab</a>
+      {% if user.is_authenticated %}
       <a href="/me/">Dashboard</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+      {% endif %}
+    </div>
+    <div class="nkp-acts">
+      {% if user.is_authenticated %}
       <a class="nkp-cta" href="{% url 'tournament-create' %}">Create tournament</a>
-    {% else %}
-      <a href="{% url 'login' %}">Log in</a>
+      {% else %}
       <a class="nkp-cta" href="{% url 'register-tournament' %}">Create tournament</a>
-    {% endif %}
+      <a class="nkp-ghost" href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </div>
   </div>
 </header>
+{% endwith %}
 <script>
 (function () {
   var nav = document.getElementById('nkp-nav'), btn = nav && nav.querySelector('.nkp-burger');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
+  if (!nav) return;
+  function closeAll(except) {
+    nav.querySelectorAll('.nkp-dd.open').forEach(function (d) {
+      if (d !== except) { d.classList.remove('open'); var b = d.querySelector('[aria-expanded]'); if (b) b.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  // Menus open on hover with a mouse; buttons (More, account) also open on click or tap.
+  nav.querySelectorAll('.nkp-dd > button').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dd = b.parentNode, open = !dd.classList.contains('open');
+      closeAll(dd); dd.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function (e) { if (!nav.contains(e.target)) closeAll(); });
+  if (btn) btn.addEventListener('click', function () {
     var open = nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+    if (e.key !== 'Escape') return;
+    closeAll();
+    if (btn && nav.classList.contains('open')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
   });
 })();
 </script>
