@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>This page expired · NekoTab</title>
+  <style>
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f4f5; color: #18181b; }
+    .box { max-width: 520px; margin: 12vh auto 0; background: #fff; border: 1px solid #e4e4e7; border-radius: 16px; padding: 28px 24px; }
+    h1 { font-size: 1.35rem; margin: 0 0 10px; }
+    p { line-height: 1.55; color: #3f3f46; margin: 0 0 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    a, button { font: inherit; font-weight: 600; border-radius: 10px; padding: 11px 16px; text-decoration: none; cursor: pointer; }
+    button { background: #0B3D91; color: #fff; border: 0; }
+    a { border: 1px solid #d4d4d8; color: #18181b; }
+    small { display: block; color: #71717a; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>This page expired before it was sent</h1>
+    <p>Nothing was saved, but what you typed is usually still there: go back, reload the page if it asks you to, and send it again.</p>
+    <p>This happens when a page has been open for a long time, or when cookies are blocked for nekotab.com.</p>
+    <div class="row">
+      <button type="button" onclick="history.back()">Go back</button>
+      <a href="/">NekoTab home</a>
+    </div>
+    <small>Still stuck? Email support@nekotab.com. (Error 403: security check failed{% if reason %}: {{ reason }}{% endif %}.)</small>
+  </div>
+</body>
+</html>
