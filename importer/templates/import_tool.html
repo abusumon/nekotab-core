@@ -141,8 +141,11 @@
           {% endfor %}
         </div>
       </div>
-      <a href="{% url 'home-import-calicotab' %}" class="btn btn-sm btn-warning fw-semibold">
-        Import from CalICOTab →
+      <a href="/import-from-calicotab/" class="btn btn-sm btn-warning fw-semibold">
+        Import from a CalicoTab link →
+      </a>
+      <a href="{% url 'home-import-calicotab' %}" class="btn btn-sm btn-outline-light ms-2">
+        Upload XML
       </a>
     </div>
 

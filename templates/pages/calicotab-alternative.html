@@ -43,15 +43,21 @@
       re-derived from the file rather than copied, so check your configuration afterwards;
       and participant private URLs are reissued here, since those are specific to the site
       that generated them.</p>
-      <p>You do the export yourself, signed in as an administrator of your own tournament,
-      using CalicoTab&rsquo;s own export feature. NekoTab never connects to CalicoTab and
-      never asks for your credentials there.</p>
+      <p>There are two ways to move. The quickest is to
+      <a href="/import-from-calicotab/">paste the tournament&rsquo;s CalicoTab link</a>: NekoTab
+      reads its public tab (participants, results, standings and motions) and builds the same
+      tournament here, with no export file and no password. For a tab that isn&rsquo;t public,
+      export the XML yourself, signed in as an administrator of your own tournament, and upload
+      it. Either way NekoTab never asks for your CalicoTab credentials.</p>
+      <p>The same link also powers a free <a href="/debate-tournament-analyzer/">debate tournament
+      analyzer</a>: side balance for every motion, position statistics, standings and the break.</p>
 
       <h2>Best Fit</h2>
       <p>If you want paid hosted Tabbycat with a simple pricing model, CalicoTab has a clear positioning. If you want motion discovery, public content, and open-source flexibility alongside your tabulation, NekoTab is the stronger long-term platform.</p>
 
       <div class="mt-4">
-        <a href="{% url 'home-import-calicotab' %}" class="btn btn-primary btn-lg">Migrate a Tournament Free</a>
+        <a href="/import-from-calicotab/" class="btn btn-primary btn-lg">Import from a CalicoTab Link</a>
+        <a href="{% url 'home-import-calicotab' %}" class="btn btn-outline-primary btn-lg ml-2">Upload an XML Export</a>
         <a href="{% url 'register-tournament' %}" class="btn btn-outline-secondary btn-lg ml-2">Create a Tournament</a>
       </div>
 

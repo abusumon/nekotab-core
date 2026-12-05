@@ -353,6 +353,7 @@ class SubdomainTournamentMiddleware:
         '/unsubscribe/', '/for-organizers/',
         '/free-debate-tab-software/', '/bp-debate-tabulation/', '/tabroom-alternative/',
         '/calicotab-alternative/', '/debate-data-alternative/', '/congress-debate-tabulation/',
+        '/weekly/', '/online-debate-competition/', '/import-from-calicotab/', '/debate-tournament-analyzer/',
         '/sitemap.xml', '/robots.txt', '/ads.txt', '/llms.txt', '/llms-full.txt',
         # NekoTab portal pages (private app): dashboard, Emet, team, competitions, join.
         '/portal/', '/emet/', '/team/', '/competitions/', '/join/', '/club/',
@@ -504,6 +505,7 @@ class SubdomainTenantMiddleware:
         '/unsubscribe/', '/for-organizers/',
         '/free-debate-tab-software/', '/bp-debate-tabulation/', '/tabroom-alternative/',
         '/calicotab-alternative/', '/debate-data-alternative/', '/congress-debate-tabulation/',
+        '/weekly/', '/online-debate-competition/', '/import-from-calicotab/', '/debate-tournament-analyzer/',
         '/sitemap.xml', '/robots.txt', '/ads.txt', '/llms.txt', '/llms-full.txt',
         # NekoTab portal pages (private app): dashboard, Emet, team, competitions, join.
         '/portal/', '/emet/', '/team/', '/competitions/', '/join/', '/club/',

@@ -703,6 +703,10 @@ class Importer:
             consensus = self.elimination_consensus if xml_bool(round.get('elimination')) else self.preliminary_consensus
 
             for debate in round.findall('debate'):
+                # A draw without a result (e.g. read from a public tab that
+                # hides some ballots) keeps its pairing and panel, no ballot.
+                if debate.find('side/ballot') is None:
+                    continue
                 bs_obj = BallotSubmission(
                     version=1, submitter_type=Submission.Submitter.TABROOM, confirmed=True,
                     debate=self.debates[debate.get('id')], motion=self.motions.get(debate.get('motion')))

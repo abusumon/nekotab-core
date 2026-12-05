@@ -69,9 +69,10 @@
           <a href="/weekly/"><b>This week's motion</b><small>{% if weekly_home.texts %}{{ weekly_home.texts }} response{{ weekly_home.texts|pluralize }} so far{% else %}Be the first to respond{% endif %}</small></a>
           <a href="/weekly/leaderboard/"><b>Leaderboard</b><small>All-time standings</small></a>
           <a href="/weekly/winners/"><b>Past winners</b><small>Every week's top three</small></a>
+          <a href="/online-debate-competition/"><b>How it works</b><small>The free weekly online competition</small></a>
         </div>
       </div>
-      <a href="/tools/debate-timer/" {% if request.path == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
+      <a href="/tools/debate-timer/" {% if request.path|slice:":20" == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
       <a href="/emet/about/" {% if nav_active == 'emet' %}aria-current="page"{% endif %}>Emet <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
       <a href="{% url 'pricing' %}" {% if nav_active == 'pricing' %}aria-current="page"{% endif %}>Pricing <span class="nkp-soon">{% if plans_live %}New{% else %}Soon{% endif %}</span></a>
       <a href="/team/" {% if nav_active == 'team' %}aria-current="page"{% endif %}>Behind NekoTab</a>

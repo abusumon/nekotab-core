@@ -5,7 +5,7 @@
 {% block head-title %}<span class="emoji">🧰</span> Tools{% endblock %}
 
 {% block extra-head %}
-<meta name="description" content="Free debate tabulation tools from NekoTab: migrate a tournament from CalicoTab, bulk-import participants from CSV, and analyse a Tabbycat XML export.">
+<meta name="description" content="Free debate tabulation tools from NekoTab: import a tournament from a CalicoTab link, analyse any tab, bulk-import participants from CSV, and analyse a Tabbycat XML export.">
 <link rel="canonical" href="https://nekotab.com/tools/" />
 {% endblock %}
 
@@ -31,13 +31,14 @@
               </div>
               <p class="small text-muted flex-grow-1 mb-3">
                 Bring a whole tournament across &mdash; teams, speakers, adjudicators,
-                venues, motions, the draw, and every ballot and speaker score. Export
-                the XML from CalicoTab, upload it here. Free, and there is no limit on
-                how many you move.
+                motions, the draw, and every ballot and speaker score. Paste the
+                tournament&rsquo;s CalicoTab link, or upload its XML export. Free, and
+                there is no limit on how many you move.
               </p>
-              <a href="{% url 'home-import-calicotab' %}" class="btn btn-primary btn-sm align-self-start">
-                Migrate a tournament
-              </a>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/import-from-calicotab/" class="btn btn-primary btn-sm">Import from a link</a>
+                <a href="{% url 'home-import-calicotab' %}" class="btn btn-outline-primary btn-sm">Upload XML</a>
+              </div>
             </div>
           </div>
         </div>
@@ -68,12 +69,14 @@
                 <h2 class="h5 mb-0">Tournament analyser</h2>
               </div>
               <p class="small text-muted flex-grow-1 mb-3">
-                Drop in a Tabbycat XML export and get a breakdown of the tournament
-                &mdash; no sign-in, and nothing is kept.
+                Paste a CalicoTab link to see side balance for every motion, standings
+                and the break, or drop in a Tabbycat XML export for a breakdown with no
+                sign-in.
               </p>
-              <a href="{% url 'analyze-home' %}" class="btn btn-outline-primary btn-sm align-self-start">
-                Analyse an export
-              </a>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/debate-tournament-analyzer/" class="btn btn-primary btn-sm">Analyse a link</a>
+                <a href="{% url 'analyze-home' %}" class="btn btn-outline-primary btn-sm">Analyse an export</a>
+              </div>
             </div>
           </div>
         </div>
