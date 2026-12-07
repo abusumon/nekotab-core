@@ -112,10 +112,29 @@ class AnalyticsMiddleware:
         # guard inside track_request(); 404s are intentionally excluded from
         # the public-facing page-view count so the number stays comparable
         # with what Google Analytics reports.
-        if response.status_code == 200 and self._is_html_request(request):
+        if response.status_code == 200 and self._is_html_request(request) and not self._is_owner(request):
             self.track_request(request)
 
         return response
+
+    #: How long an IP a site admin used stays out of the counts. Short, because
+    #: mobile networks share one IP among many people.
+    OWN_IP_SECONDS = 6 * 3600
+
+    def _is_owner(self, request):
+        """Site admins' own visits don't count: logged in as a superuser, or
+        logged out on an IP a superuser used in the last few hours."""
+        from django.core.cache import cache
+        try:
+            ip = self.get_client_ip(request)
+            user = getattr(request, 'user', None)
+            if user is not None and user.is_authenticated and user.is_superuser:
+                if ip:
+                    cache.set(f'analytics:own_ip:{ip}', 1, self.OWN_IP_SECONDS)
+                return True
+            return bool(ip and cache.get(f'analytics:own_ip:{ip}'))
+        except Exception:
+            return False
     
     def should_track(self, path):
         """Check if this path should be tracked."""

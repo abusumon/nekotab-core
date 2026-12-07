@@ -379,9 +379,14 @@ class BaseTournamentDashboardHomeView(TournamentMixin, WarnAboutDatabaseUseMixin
 
         try:
             kwargs["blank"] = not (t.team_set.exists() or t.adjudicator_set.exists() or t.venue_set.exists())
+            # Fewer than two teams: nothing can run yet, so adding teams comes first.
+            kwargs["needs_teams"] = t.team_set.count() < 2 and not t.round_set.filter(debate__isnull=False).exists()
         except Exception:
             logger.exception("Failed computing blank dashboard state for tournament %s", t.slug)
-            kwargs["blank"] = False
+            kwargs["blank"] = kwargs["needs_teams"] = False
+        base = getattr(settings, 'SUBDOMAIN_BASE_DOMAIN', '') or ''
+        kwargs["main_site"] = f"https://{base}" if base else ''
+        kwargs["has_portal"] = 'portal' in settings.INSTALLED_APPS
 
         try:
             action_perm = has_permission(self.request.user, 'view.actionlogentry', self.tournament)

@@ -155,15 +155,18 @@ class TournamentQuerySet(models.QuerySet):
         min_teams = int(getattr(_settings, 'SHOWCASE_MIN_TEAMS', 4) or 0)
         min_debates = int(getattr(_settings, 'SHOWCASE_MIN_DEBATES', 1) or 0)
         # Every tournament created from SHOWCASE_LIST_ALL_SINCE on is listed by
-        # default, whether or not it has run yet. Older ones keep the bar above,
-        # so years of abandoned test tournaments don't flood the list.
+        # default, whether or not it has run yet, once it has more than two
+        # teams (an empty or two-team test tab is not worth a visitor's click).
+        # Older ones keep the bar above, so years of abandoned test tournaments
+        # don't flood the list.
         since = _showcase_list_all_since(_settings)
+        new_min_teams = int(getattr(_settings, 'SHOWCASE_NEW_MIN_TEAMS', 3) or 0)
         return (base
                 .annotate(_n_teams=Count('team', distinct=True),
                           _n_debates=Count('round__debate', distinct=True))
                 .filter(Q(is_publicly_listed=True)
                         | Q(_n_teams__gte=min_teams, _n_debates__gte=min_debates)
-                        | Q(created_at__gte=since)))
+                        | Q(created_at__gte=since, _n_teams__gte=new_min_teams)))
 
     def expired_demos(self, now=None):
         """Demo tournaments whose lifetime has run out."""

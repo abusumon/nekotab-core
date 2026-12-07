@@ -215,22 +215,24 @@
           {% if w.source %}<p class="wk-src">Set at {{ w.source }}</p>{% endif %}
           {% if w.info_slide %}<details class="wk-slide"><summary>Info slide</summary><p>{{ w.info_slide|linebreaksbr }}</p></details>{% endif %}
           <p class="wk-when">
-            {% if w.phase == 'preview' %}Submissions open {{ w.writing_opens|timezone:"Asia/Dhaka"|date:"l" }}. Voting opens {{ w.voting_opens|timezone:"Asia/Dhaka"|date:"l g:i A" }}.
-            {% elif w.phase == 'writing' %}Submissions are open until Sunday night. Voting opens {{ w.voting_opens|timezone:"Asia/Dhaka"|date:"l g:i A" }}.
-            {% elif w.phase == 'break' %}Submissions have closed. Voting opens {{ w.voting_opens|timezone:"Asia/Dhaka"|date:"l g:i A" }}.
-            {% else %}Voting is open until {{ w.closes_at|timezone:"Asia/Dhaka"|date:"l g:i A" }}. Winners are announced on Thursday night.{% endif %}
-            {% if w.texts %}{{ w.texts }} argument{{ w.texts|pluralize }} so far.{% endif %}
+            {% if w.can_write and w.can_vote %}Submissions and voting are both open until {{ w.voting_until }}.
+            {% elif w.phase == 'preview' %}Submissions open {{ w.writing_from }}. Voting opens {{ w.voting_from }}.
+            {% elif w.can_write %}Submissions are open until {{ w.writing_until }}. Voting opens {{ w.voting_from }}.
+            {% elif w.phase == 'break' %}Submissions have closed. Voting opens {{ w.voting_from }}.
+            {% elif w.phase == 'paused' %}Paused for a moment. Check back soon.
+            {% else %}Voting is open until {{ w.voting_until }}. Winners are announced when voting closes.{% endif %}
+            {% if w.texts %}{{ w.texts }} Hot Take{{ w.texts|pluralize }} so far.{% endif %}
           </p>
           <div class="wk-acts">
-            {% if w.phase == 'writing' %}
-            <a class="wk-act write" href="/weekly/#submit">Submit an Argument</a>
+            {% if w.can_write %}
+            <a class="wk-act write" href="/weekly/#submit">Submit a Hot Take</a>
             {% else %}
-            <span class="wk-act write off" aria-disabled="true">Submit an Argument<small>{% if w.phase == 'preview' %}Opens Friday{% else %}Friday to Sunday only{% endif %}</small></span>
+            <span class="wk-act write off" aria-disabled="true">Submit a Hot Take<small>{% if w.phase == 'preview' %}Opens {{ w.writing_from }}{% else %}Closed this week{% endif %}</small></span>
             {% endif %}
-            {% if w.phase == 'voting' %}
+            {% if w.can_vote %}
             <a class="wk-act vote" href="/weekly/#entries">Cast Your Vote</a>
             {% else %}
-            <span class="wk-act vote off" aria-disabled="true">Cast Your Vote<small>Opens {{ w.voting_opens|timezone:"Asia/Dhaka"|date:"D g:i A" }} (BST)</small></span>
+            <span class="wk-act vote off" aria-disabled="true">Cast Your Vote<small>{% if w.phase == 'paused' or w.phase == 'voting' %}Paused{% else %}Opens {{ w.voting_opens|timezone:"Asia/Dhaka"|date:"D g:i A" }} (BST){% endif %}</small></span>
             {% endif %}
           </div>
         </div>

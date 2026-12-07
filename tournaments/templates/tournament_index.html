@@ -9,31 +9,35 @@
   {% haspermission "edit.roundavailability.team" as availability_perm %}
   {% haspermission "edit.debateadjudicator" as allocation_perm %}
   {% haspermission "add.ballotsubmission" as results_perm %}
-  {% if blank and teams_perm %}
+  {% if needs_teams and teams_perm %}
 
-    <div class="card border-info text-info mb-3">
-      <div class="card-body">
-        <h4 class="card-title">{% trans "Welcome to your new tournament!" %}</h4>
-        <p class="card-text">
-          {% blocktrans trimmed %}
-            The next step is to import your initial tournament data: the
-            institutions, teams, adjudicators and rooms that are in your
-            tournament. There are a number of ways to do this. For small-to-medium
-            tournaments, the simple importer is your best bet.
-          {% endblocktrans %}
-          {% blocktrans trimmed %}
-            For more information, please consult our
-            <a href="https://github.com/abusumon/nekotab-app/wiki" class="alert-link" target="_blank">
-            documentation on importing initial data</a>.
-          {% endblocktrans %}
-        </p>
+    <style>
+      .nk-add { border: 2px solid #3b82f6; border-radius: 14px; padding: 18px 18px 8px; margin-bottom: 16px; background: rgba(59,130,246,.05); }
+      .nk-add h4 { margin: 0 0 4px; font-weight: 800; }
+      .nk-add > p { margin: 0 0 14px; color: #52525b; }
+      .nk-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 10px; }
+      .nk-way { display: block; border: 1px solid #d4d4d8; border-radius: 12px; padding: 14px; background: #fff; color: inherit; text-decoration: none !important; }
+      .nk-way:hover { border-color: #3b82f6; box-shadow: 0 2px 10px rgba(59,130,246,.15); }
+      .nk-way b { display: block; font-size: 1rem; margin-bottom: 3px; color: #1d4ed8; }
+      .nk-way span { font-size: .88rem; color: #52525b; }
+      .nk-way.main { border-color: #3b82f6; }
+      .nk-add .fine { font-size: .82rem; color: #71717a; margin: 4px 0 10px; }
+    </style>
+    <div class="nk-add">
+      <h4>{% trans "Step 1: add your teams" %}</h4>
+      <p>{% blocktrans trimmed %}Your tournament is ready. Add at least two teams and you can make the first draw. Pick whichever is quickest:{% endblocktrans %}</p>
+      <div class="nk-ways">
+        {% tournamenturl 'importer-simple-index' as import_url %}
+        <a class="nk-way main" href="{{ import_url }}"><b>{% trans "Paste a list" %} &rarr;</b>
+          <span>{% trans "Copy the rows from Excel, Google Sheets or a CSV file and paste them in. Institutions, teams, judges and rooms." %}</span></a>
+        {% if has_portal %}
+        <a class="nk-way" href="{{ main_site }}/portal/forms/"><b>{% trans "Collect registrations with a form" %} &rarr;</b>
+          <span>{% trans "Share a sign-up link (like a Google Form). Teams fill it in and you import every response in one click." %}</span></a>
+        <a class="nk-way" href="{{ main_site }}/me/import/"><b>{% trans "Moving from CalicoTab?" %} &rarr;</b>
+          <span>{% trans "Paste a CalicoTab link and bring over a whole tab: teams, speakers, judges and results." %}</span></a>
+        {% endif %}
       </div>
-    </div>
-
-    <div class="list-group">
-      {% tournamenturl 'importer-simple-index' as url %}
-      {% trans "Use the simple importer to add your initial data." as text %}
-      {% include "components/item-action.html" with to_complete=True %}
+      <p class="fine">{% trans "Just looking around?" %} <a href="{{ main_site }}{% url 'tournament-create' %}">{% trans "Try a demo tournament" %}</a> {% trans "with teams already filled in." %}</p>
     </div>
 
   {% elif round and round.draw_status == round.Status.NONE and availability_perm %}

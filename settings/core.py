@@ -671,6 +671,12 @@ if 'portal' in TABBYCAT_APPS:
         'schedule': crontab(minute='*/15'),
         'options': {'queue': 'notifications'},
     }
+    # A tournament still under 2 teams a day after creation: one reminder email.
+    CELERY_BEAT_SCHEDULE['portal-team-nudges'] = {
+        'task': 'portal.tasks.send_team_nudges',
+        'schedule': crontab(minute=20),
+        'options': {'queue': 'notifications'},
+    }
 
 # ==============================================================================
 # Encryption
