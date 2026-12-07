@@ -322,3 +322,49 @@ def get_item(dictionary, key):
     if not isinstance(dictionary, dict):
         return None
     return dictionary.get(key, dictionary.get(str(key), None))
+
+
+# --- "Translate to English" for motions in other languages -------------------
+
+_EN_WORDS = frozenset(
+    'the this house would believes believe that should regrets supports opposes prefers in of a an to and is be as '
+    'not ought for on with are it its we has have more than all by or at from their who will which what when'.split())
+_FOREIGN_WORDS = frozenset(
+    'esta este casa que los las el la del de en una un uno por para con como cree lamenta apoya prefiere '
+    'um uma os das dos não nao é e para com esta casa '
+    'le les des du une est cette chambre pour avec dans '
+    'der die das und ist nicht ein eine dieses haus mit für '
+    'ini yang dan untuk akan dengan tidak dewan percaya menyesali mendukung '
+    'ang ng sa mga na ay kapulungan'.split())
+
+
+def is_non_english(text):
+    """A rough guess: mostly non-Latin script, or more common Spanish,
+    Portuguese, French, German, Malay/Indonesian or Filipino words than English ones."""
+    import re as _re
+    words = _re.findall(r"[^\W\d_]+", (str(text or '')).lower())
+    if not words:
+        return False
+    latin = sum(1 for w in words if w.isascii() or all('a' <= c <= 'z' or c in 'áéíóúàâêôãõçüöäñ' for c in w))
+    if latin / len(words) < 0.5:
+        return True
+    english = sum(1 for w in words if w in _EN_WORDS)
+    foreign = sum(1 for w in words if w in _FOREIGN_WORDS)
+    return foreign >= 2 and foreign > english
+
+
+@register.filter(name='non_english')
+def non_english(text):
+    return is_non_english(text)
+
+
+@register.simple_tag
+def translate_url(text, extra=''):
+    """Google Translate, auto-detected source language, into English."""
+    from urllib.parse import quote
+    from django.utils.html import strip_tags
+    body = str(text or '').strip()
+    extra = strip_tags(str(extra or '')).strip()
+    if extra:
+        body = f"{body}\n\n{extra}"
+    return 'https://translate.google.com/?sl=auto&tl=en&op=translate&text=' + quote(body[:4500])

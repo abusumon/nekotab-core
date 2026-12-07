@@ -24,6 +24,7 @@
               {% endif %}
               <div class="mr-auto pr-3 lead">
                 {{ motion.text }}
+                {% include "components/translate_button.html" with text=motion.text extra=motion.info_slide %}
               </div>
               {% if motion.info_slide %}
                 <div class="pt-md-0 pt-2">

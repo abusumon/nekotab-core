@@ -154,19 +154,28 @@ class TournamentQuerySet(models.QuerySet):
             return base.filter(is_publicly_listed=True)
         min_teams = int(getattr(_settings, 'SHOWCASE_MIN_TEAMS', 4) or 0)
         min_debates = int(getattr(_settings, 'SHOWCASE_MIN_DEBATES', 1) or 0)
-        # Every tournament created from SHOWCASE_LIST_ALL_SINCE on is listed by
-        # default, whether or not it has run yet, once it has more than two
-        # teams (an empty or two-team test tab is not worth a visitor's click).
-        # Older ones keep the bar above, so years of abandoned test tournaments
-        # don't flood the list.
+        # Tournaments created from SHOWCASE_LIST_ALL_SINCE on are listed
+        # automatically: until their date (the last day, for multi-day events)
+        # whatever they have, and after it only with at least two teams. One
+        # without a date needs more than two teams (an empty or two-team test
+        # tab is not worth a visitor's click). Older ones keep the bar above,
+        # so years of abandoned test tournaments don't flood the list.
+        from django.db.models.functions import Coalesce as _Coalesce
+        from django.utils import timezone as _tz
         since = _showcase_list_all_since(_settings)
+        today = _tz.localdate()
         new_min_teams = int(getattr(_settings, 'SHOWCASE_NEW_MIN_TEAMS', 3) or 0)
+        after_min_teams = int(getattr(_settings, 'SHOWCASE_AFTER_DATE_MIN_TEAMS', 2) or 0)
         return (base
                 .annotate(_n_teams=Count('team', distinct=True),
-                          _n_debates=Count('round__debate', distinct=True))
+                          _n_debates=Count('round__debate', distinct=True),
+                          _last_day=_Coalesce('metadata__event_end_date', 'metadata__event_start_date'))
                 .filter(Q(is_publicly_listed=True)
                         | Q(_n_teams__gte=min_teams, _n_debates__gte=min_debates)
-                        | Q(created_at__gte=since, _n_teams__gte=new_min_teams)))
+                        | (Q(created_at__gte=since)
+                           & (Q(_last_day__gte=today)
+                              | Q(_last_day__lt=today, _n_teams__gte=after_min_teams)
+                              | Q(_last_day__isnull=True, _n_teams__gte=new_min_teams)))))
 
     def expired_demos(self, now=None):
         """Demo tournaments whose lifetime has run out."""
