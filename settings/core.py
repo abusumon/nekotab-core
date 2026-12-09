@@ -38,12 +38,6 @@ if not SECRET_KEY and not os.environ.get('LOCAL_SETTINGS', ''):
         "Set it in your environment or use local.py for development."
     )
 
-# nekocongress frontend URL for Vue components.  Empty string means Vue
-# uses same-origin relative paths through the nginx /api/congress/ proxy.
-# Only set this if you want Vue to call the congress API directly (cross-origin).
-NEKOCONGRESS_URL = os.environ.get('NEKOCONGRESS_URL', '')
-NEKOCONGRESS_API_KEY = os.environ.get('NEKOCONGRESS_API_KEY', '')
-
 # Lemon Squeezy donations integration
 LEMON_SQUEEZY_WEBHOOK_SECRET = os.environ.get('LEMON_SQUEEZY_WEBHOOK_SECRET', '')
 LEMON_SQUEEZY_API_KEY = os.environ.get('LEMON_SQUEEZY_API_KEY', '')
@@ -195,7 +189,6 @@ TABBYCAT_APPS = (
     'forum',
     'motionbank',
     'content',
-    'congress_events',
     'participant_crm',
     'chat',
     'prereg',

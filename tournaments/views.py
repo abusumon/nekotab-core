@@ -42,7 +42,7 @@ from utils.mixins import (AdministratorMixin, AssistantMixin, CacheMixin, Tabbyc
 from utils.tables import TabbycatTableBuilder
 from utils.views import ModelFormSetView, PostOnlyRedirectView, VueTableTemplateView
 
-from .forms import (CongressTournamentStartForm, RoundWeightForm, ScheduleEventForm,
+from .forms import (RoundWeightForm, ScheduleEventForm,
                     SetCurrentRoundMultipleBreakCategoriesForm,
                     SetCurrentRoundSingleBreakCategoryForm, TournamentConfigureForm,
                     TournamentStartForm)
@@ -924,97 +924,6 @@ class CreateDemoTournamentView(LoginRequiredMixin, View):
             if not Tournament.objects.filter(slug__iexact=candidate).exists():
                 return candidate
         return None
-
-
-class CreateCongressTournamentView(LoginRequiredMixin, WarnAboutDatabaseUseMixin, CreateView):
-    """Create a new Congressional Debate tournament.
-    After creation, redirects to the Congress setup wizard."""
-
-    model = Tournament
-    form_class = CongressTournamentStartForm
-    template_name = "create_congress_tournament.html"
-    db_warning_severity = messages.ERROR
-
-    def form_valid(self, form):
-        form.instance.owner = self.request.user
-
-        from organizations.models import Organization, OrganizationMembership
-        user = self.request.user
-        org_membership = OrganizationMembership.objects.filter(
-            user=user,
-            role__in=[OrganizationMembership.Role.CREATOR, OrganizationMembership.Role.OWNER, OrganizationMembership.Role.ADMIN],
-        ).select_related('organization').first()
-
-        if org_membership:
-            form.instance.organization = org_membership.organization
-        else:
-            org_slug = f"org-{user.username}"[:80]
-            org, created = Organization.objects.get_or_create(
-                slug=org_slug,
-                defaults={'name': f"{user.username}'s Organization"},
-            )
-            if created:
-                OrganizationMembership.objects.create(
-                    organization=org,
-                    user=user,
-                    role=OrganizationMembership.Role.OWNER,
-                )
-            form.instance.organization = org
-
-        try:
-            tournament = form.save()
-        except Exception:
-            logger.exception("CreateCongressTournamentView failed while saving tournament")
-            form.add_error(None, _("We couldn't create your Congress tournament right now. Please try again."))
-            return self.form_invalid(form)
-
-        if self.request.user.email:
-            tournament.preferences['email__reply_to_address'] = self.request.user.email
-
-        UserPermission.objects.bulk_create([
-            UserPermission(user=self.request.user, permission=perm, tournament=tournament)
-            for perm in Permission
-        ], ignore_conflicts=True)
-
-        if not hasattr(self.request.user, '_permissions'):
-            self.request.user._permissions = {}
-        self.request.user._permissions[tournament.slug] = set(Permission)
-
-        messages.success(self.request, _("Success! Your Congress tournament has been created. Complete the setup wizard below."))
-
-        tournament_url = build_tournament_absolute_uri(self.request, tournament)
-
-        try:
-            send_mail(
-                subject="[NekoTab] New Congress Tournament Created",
-                message=(
-                    "A new Congress tournament has been created on NekoTab.\n\n"
-                    f"Created by: {self.request.user.username} ({self.request.user.email})\n"
-                    f"Tournament Name: {tournament.name}\n"
-                    f"Slug: {tournament.slug}\n"
-                    f"URL: {tournament_url}\n"
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[getattr(settings, 'ADMIN_NOTIFICATION_EMAIL', settings.DEFAULT_FROM_EMAIL)],
-                fail_silently=True,
-            )
-        except Exception as e:
-            logger.error("Failed to send Congress tournament creation admin email: %s", e, exc_info=True)
-
-        _send_tournament_created_email(self.request.user, tournament, tournament_url)
-
-        from django.core.cache import cache
-        cache.set(f'subdom_tour_exists_{tournament.slug.lower()}', True, 300)
-
-        setup_url = reverse_tournament('congress-admin-setup', tournament=tournament)
-        premium_url = CreateTournamentView._premium_redirect_url(tournament, setup_url)
-        if premium_url:
-            return redirect(premium_url)
-
-        return redirect(setup_url)
-
-    def get_success_url(self):
-        return reverse_lazy('congress-tournament-create')
 
 
 class RegisterTournamentForm(BaseModelForm):

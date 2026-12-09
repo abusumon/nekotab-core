@@ -81,9 +81,6 @@ urlpatterns = [
     path('create/demo/',
         tournaments.views.CreateDemoTournamentView.as_view(),
         name='tournament-create-demo'),
-    path('create/congress/',
-        tournaments.views.CreateCongressTournamentView.as_view(),
-        name='congress-tournament-create'),
     path('load-demo/',
         LoadDemoView.as_view(),
         name='load-demo'),
@@ -324,9 +321,9 @@ urlpatterns = [
     path('debate-data-alternative/',
         TemplateView.as_view(template_name='pages/debate-data-alternative.html'),
         name='seo-debatedata-alt'),
+    # Congress was removed on 2026-12-09; send old links to the buyer's guide.
     path('congress-debate-tabulation/',
-        TemplateView.as_view(template_name='pages/congress-debate-tabulation.html'),
-        name='seo-congress-tab'),
+        RedirectView.as_view(url='/debate-tournament-software/', permanent=True)),
     path('debate-motions/',
         cache_page(60)(
             TemplateView.as_view(
