@@ -1,47 +1,85 @@
 {% extends "nekotab/marketing_base.html" %}
 {% load i18n %}
 
-{% block page-title %}Tabroom / NSDA Alternative{% endblock %}
-{% block head-title %}<span class="emoji">🌐</span> Tabroom / NSDA Alternative{% endblock %}
+{% block page-title %}NekoTab and Tabroom.com: Which Debate Tab Software Fits?{% endblock %}
+{% block og-title %}NekoTab or Tabroom.com? An Honest Comparison | NekoTab{% endblock %}
 
 {% block extra-head %}
-<meta name="description" content="Looking for a Tabroom or NSDA alternative? NekoTab is free debate tabulation software for BP, WSDC, Australs and international formats, with no NSDA lock-in.">
+<meta name="description" content="NekoTab vs Tabroom.com: formats, ballots, standings, cost and setup compared. Tabroom fits US speech and debate circuits; NekoTab fits BP, World Schools, Asian Parliamentary, APDA and two-team debate, with a free plan.">
 <link rel="canonical" href="https://nekotab.com/tabroom-alternative/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is NekoTab an alternative to Tabroom.com?", "acceptedAnswer": {"@type": "Answer", "text": "For debate-only tournaments, yes: NekoTab runs British Parliamentary, World Schools, Asian Parliamentary, Australs, APDA, and Public Forum, Policy and Lincoln-Douglas as two-team debates, with power-pairing, online ballots, live standings and breaks. For US circuit tournaments that include speech events, Congress or mutual-preference judging, Tabroom.com is the better fit."}},
+    {"@type": "Question", "name": "How much does Tabroom.com cost compared with NekoTab?", "acceptedAnswer": {"@type": "Answer", "text": "Tabroom.com charges nothing for the first 50 entries of a tournament, then $1 per entry, according to its documentation. NekoTab's Basic plan is free for a whole tournament with ads; NekoTab Pro is $15 per tournament and adds private ballot links, email to participants and tab assistants."}},
+    {"@type": "Question", "name": "Do I need NSDA membership to use Tabroom.com?", "acceptedAnswer": {"@type": "Answer", "text": "No. The NSDA says you need a free speechanddebate.org account to pay for Tabroom.com, not a membership. Tabroom.com tournaments must be run by an adult representing an educational institution. NekoTab has no such requirement: anyone can create a tournament."}}
+  ]
+}
+</script>
 {% endblock %}
 
+{% block noindex %}{% endblock %}
+
 {% block content-inner %}
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
   <div class="row">
-    <div class="col-lg-8 mx-auto">
-      <h1>A Free Tabroom / NSDA Alternative for International Debate</h1>
+    <div class="col-lg-9 mx-auto">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size:13px;">
+          <li class="breadcrumb-item"><a href="/">NekoTab</a></li>
+          <li class="breadcrumb-item"><a href="/debate-tournament-software/">Debate tournament software</a></li>
+          <li class="breadcrumb-item active">NekoTab and Tabroom.com</li>
+        </ol>
+      </nav>
 
-      <p class="lead">Tabroom is built for the US forensics ecosystem and
-      requires NSDA membership. If you run international parliamentary debate
-      tournaments (BP, WSDC, Australs), NekoTab is a free, modern alternative
-      with purpose-built features.</p>
+      <h1>NekoTab and Tabroom.com: which one fits your tournament?</h1>
+      <p class="lead">Tabroom.com, run by the National Speech &amp; Debate Association, is the standard for US school speech and debate. NekoTab is hosted Tabbycat, built for parliamentary, schools and two-team debate anywhere. They overlap less than you might think.</p>
 
-      <h2>Why Choose NekoTab Over Tabroom</h2>
+      <h2>Choose Tabroom.com if</h2>
       <ul>
-        <li><strong>International formats:</strong> First-class support for BP, WSDC, Australs — not just US policy/LD</li>
-        <li><strong>No NSDA membership required:</strong> Open to all debate communities worldwide</li>
-        <li><strong>Completely free:</strong> No per-tournament fees, no hidden charges</li>
-        <li><strong>Global Motion Bank:</strong> Access thousands of real motions for practice and preparation</li>
-        <li><strong>Open source:</strong> Full transparency, community-driven development</li>
-        <li><strong>Modern interface:</strong> Mobile-friendly digital ballots and real-time results</li>
+        <li>Your tournament is on a US high-school circuit and coaches already register there.</li>
+        <li>You run <strong>individual speech events</strong> (Oratory, Extemp, Interp) or <strong>Congress</strong>.</li>
+        <li>You use <strong>mutual-preference judging</strong> (MPJ) or need judge obligations and entry fees handled per school.</li>
       </ul>
 
-      <h2>Supported Formats</h2>
-      <p>NekoTab supports British Parliamentary (BP), Australs/3v3, WSDC-style,
-      and other parliamentary formats. Configure speaker counts, sides, and
-      scoring to match your needs.</p>
+      <h2>Choose NekoTab if</h2>
+      <ul>
+        <li>You run <strong>British Parliamentary</strong>, <strong>World Schools</strong>, <strong>Asian Parliamentary</strong>, <strong>Australs</strong> or <strong>APDA</strong>. These have built-in presets, including four-team BP draws.</li>
+        <li>You run a debate-only <strong>Public Forum, Policy or Lincoln-Douglas</strong> tournament and want quick setup: they run as two-team debates with your speaker count and scoring.</li>
+        <li>You want it <strong>free</strong>: the Basic plan runs a whole tournament (with ads). Pro is $15 per tournament.</li>
+        <li>You are not a school: <strong>anyone can create a tournament</strong>, including clubs, societies and online events.</li>
+      </ul>
+
+      <h2>Side by side</h2>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered table-sm" style="font-size:14px;">
+          <thead class="thead-light"><tr><th></th><th>NekoTab</th><th>Tabroom.com</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Run by</th><td>NekoTab, built on open-source Tabbycat</td><td>National Speech &amp; Debate Association</td></tr>
+            <tr><th scope="row">Formats</th><td>BP, World Schools, Asian Parl., Australs, Easters, Canadian Parl., APDA, public speaking; PF, Policy and LD as two-team debates</td><td>Policy, LD, PF, Congress, World Schools, speech events</td></tr>
+            <tr><th scope="row">Draws</th><td>Power-paired, random, round-robin, elimination; side balancing</td><td>Power-matching, elimination brackets</td></tr>
+            <tr><th scope="row">Judges</th><td>Ratings-based allocation with conflict checks</td><td>Ratings and mutual-preference judging</td></tr>
+            <tr><th scope="row">Ballots</th><td>Online from phones, or entered by the tab team; optional second check</td><td>Online ballots</td></tr>
+            <tr><th scope="row">Standings</th><td>Live team and speaker standings, configurable tiebreaks, break categories</td><td>Live results, configurable tiebreak sets</td></tr>
+            <tr><th scope="row">Cost</th><td>Free Basic plan; Pro $15 per tournament</td><td>First 50 entries free, then $1 per entry</td></tr>
+            <tr><th scope="row">Who can host</th><td>Anyone with an account</td><td>An adult representing an educational institution</td></tr>
+            <tr><th scope="row">Extras</th><td>Free motion bank (36,000+ motions), CalicoTab importer, debate timer, AI assistant free in ChatGPT, Claude and Gemini</td><td>School registration, entry fees, judge obligations, NSDA points</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted" style="font-size:13px">Tabroom.com details are from its own documentation and the NSDA's site (December 2026). Check them before you decide.</p>
+
+      <h2>Common questions</h2>
+      <h3 class="h5">Do I need NSDA membership to use Tabroom.com?</h3>
+      <p>No. The NSDA says you need a free speechanddebate.org account to pay for Tabroom.com, not a membership. Tournaments must be run by an adult representing an educational institution.</p>
+      <h3 class="h5">Can NekoTab run a US Public Forum or Lincoln-Douglas tournament?</h3>
+      <p>Yes, as two-team debates: two speakers per side for Public Forum and Policy, one for Lincoln-Douglas, with power-pairing, online ballots and live standings. NekoTab does not run speech events, Congress or mutual-preference judging.</p>
 
       <div class="mt-4">
-        <a href="{% url 'register-tournament' %}" class="btn btn-primary btn-lg">
-          Try NekoTab Free
-        </a>
-        <a href="{% url 'motions' %}" class="btn btn-outline-secondary btn-lg ml-2">
-          Browse Debate Motions
-        </a>
+        <a href="{% url 'register-tournament' %}" class="btn btn-primary btn-lg">Create a free tournament</a>
+        <a href="/debate-tournament-software/" class="btn btn-outline-secondary btn-lg ml-2">Compare all options</a>
       </div>
     </div>
   </div>

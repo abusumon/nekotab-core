@@ -306,6 +306,9 @@ urlpatterns = [
         name='donate'),
 
     # SEO landing pages
+    path('debate-tournament-software/',
+        TemplateView.as_view(template_name='pages/debate-tournament-software.html'),
+        name='seo-tournament-software'),
     path('free-debate-tab-software/',
         TemplateView.as_view(template_name='pages/free-debate-tab-software.html'),
         name='seo-free-tab'),

@@ -1,0 +1,158 @@
+{% extends "nekotab/marketing_base.html" %}
+{% load i18n %}
+
+{% block page-title %}Debate Tournament Software: Ballots, Standings, Formats{% endblock %}
+{% block og-title %}Debate Tournament Software for Ballots, Standings and Multiple Formats | NekoTab{% endblock %}
+
+{% block extra-head %}
+<meta name="description" content="How to choose debate tournament software that handles ballots, standings and multiple formats, including for US tournaments. NekoTab, Tabroom.com, Tabbycat, CalicoTab and SpeechWire compared.">
+<link rel="canonical" href="https://nekotab.com/debate-tournament-software/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Debate tournament software that handles ballots, standings and multiple formats",
+  "description": "How to choose debate tournament software, including for tournaments in the United States, with NekoTab, Tabroom.com, Tabbycat, CalicoTab and SpeechWire compared.",
+  "url": "https://nekotab.com/debate-tournament-software/",
+  "datePublished": "2026-12-09",
+  "dateModified": "2026-12-09",
+  "author": {"@id": "https://nekotab.com/#organization"},
+  "publisher": {"@id": "https://nekotab.com/#organization"},
+  "about": {"@id": "https://nekotab.com/#software"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "NekoTab", "item": "https://nekotab.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Debate tournament software", "item": "https://nekotab.com/debate-tournament-software/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What is the best debate tournament software for ballots, standings and multiple formats?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the formats you run. For parliamentary and schools formats (British Parliamentary, World Schools, Asian Parliamentary, Australs, APDA) the Tabbycat family is the standard: NekoTab hosts it with a free plan, CalicoTab hosts it for a fee, and Tabbycat itself is free to self-host. For US school circuits with speech events and mutual-preference judging, Tabroom.com is the usual choice. All of them take ballots online and keep live standings."}},
+    {"@type": "Question", "name": "Which debate tournament software works for tournaments in the United States?", "acceptedAnswer": {"@type": "Answer", "text": "Tabroom.com, run by the National Speech & Debate Association, is the default for US high-school speech and debate, including Policy, Lincoln-Douglas, Public Forum, Congress and individual events. SpeechWire is a commercial alternative. For APDA parliamentary and two-team debate tournaments, NekoTab (hosted Tabbycat) handles power-pairing, online ballots, live standings and breaks, with a free plan."}},
+    {"@type": "Question", "name": "Is there free debate tournament software?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. NekoTab's Basic plan runs a whole tournament free (with ads). Tabbycat is free open-source software if you host it yourself. Tabroom.com's first 50 entries per tournament are free, then it charges $1 per entry."}},
+    {"@type": "Question", "name": "Does NekoTab support Public Forum, Policy and Lincoln-Douglas?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, as two-team debates: you set the number of speakers per team (one for Lincoln-Douglas, two for Public Forum and Policy), the score range and the tiebreaks. NekoTab does not run individual speech events, Congress or mutual-preference judging."}},
+    {"@type": "Question", "name": "How do online ballots work in debate tab software?", "acceptedAnswer": {"@type": "Answer", "text": "Each judge gets a private link or signs in, enters the result and speaker scores on a phone, and submits. The tab team can require a second person to confirm each ballot. Once confirmed, the result updates the team and speaker standings straight away."}}
+  ]
+}
+</script>
+<style>
+  .dts h2 { margin-top: 2.2rem; }
+  .dts table { font-size: 14px; }
+  .dts th[scope=row] { white-space: nowrap; }
+  .dts .tldr { border-left: 4px solid #0B3D91; background: #f4f7fd; padding: 14px 18px; border-radius: 0 10px 10px 0; }
+  .dts .tldr p:last-child { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block noindex %}{% endblock %}
+
+{% block content-inner %}
+<div class="container mt-4 mb-5 dts">
+  <div class="row">
+    <div class="col-lg-9 mx-auto">
+
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size:13px;">
+          <li class="breadcrumb-item"><a href="/">NekoTab</a></li>
+          <li class="breadcrumb-item active">Debate tournament software</li>
+        </ol>
+      </nav>
+
+      <h1>Debate tournament software that handles ballots, standings and multiple formats</h1>
+      <p class="text-muted" style="font-size:14px">A buyer's guide from NekoTab, updated 9 December 2026. We make one of the tools below, so we say where the others fit better.</p>
+
+      <div class="tldr mb-4">
+        <p><strong>Short answer.</strong> Every serious option below takes ballots online and keeps live standings. The real choice is about formats:</p>
+        <ul class="mb-2">
+          <li><strong>Parliamentary and schools formats</strong> (BP, World Schools, Asian Parliamentary, Australs, APDA): use a Tabbycat-based system. <a href="/">NekoTab</a> hosts Tabbycat with a free plan; CalicoTab hosts it for a fee; Tabbycat itself is free to self-host.</li>
+          <li><strong>US school circuits with speech events, Congress or judge preferences</strong>: use Tabroom.com, which the National Speech &amp; Debate Association runs, or SpeechWire.</li>
+          <li><strong>A US college or club tournament in APDA, Public Forum, Policy or Lincoln-Douglas</strong> that wants free hosting and a quick setup: NekoTab works.</li>
+        </ul>
+      </div>
+
+      <h2>What debate tournament software has to do</h2>
+      <ol>
+        <li><strong>Draws.</strong> Power-paired rounds (teams on the same wins meet), side balancing, pull-ups when a bracket is odd, and elimination rounds after the break.</li>
+        <li><strong>Judge allocation.</strong> Panels built from judge ratings, kept away from conflicts (own institution, declared clashes, judging the same team twice).</li>
+        <li><strong>Ballots.</strong> Judges submit results and speaker scores from their phones, or the tab team types in paper ballots. Good systems let a second person confirm each ballot.</li>
+        <li><strong>Standings.</strong> Team and speaker standings that update as ballots are confirmed, with tiebreaks you can choose (wins, speaker points, margins, draw strength).</li>
+        <li><strong>The break.</strong> Working out who breaks, including separate categories such as novice or ESL, and drawing the elimination rounds.</li>
+        <li><strong>Publishing.</strong> Draws, motions, results and the final tab on a public page participants open on their phones.</li>
+      </ol>
+
+      <h2>The main options compared</h2>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered table-sm">
+          <thead class="thead-light">
+            <tr><th></th><th>NekoTab</th><th>Tabroom.com</th><th>Tabbycat (self-hosted)</th><th>CalicoTab</th><th>SpeechWire</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Built for</th><td>Parliamentary, schools and two-team debate, worldwide</td><td>US speech and debate (NSDA)</td><td>Parliamentary and schools debate</td><td>Parliamentary and schools debate</td><td>US speech and debate</td></tr>
+            <tr><th scope="row">Online ballots</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Live standings</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">British Parliamentary (4 teams)</th><td>Yes</td><td>Check with vendor</td><td>Yes</td><td>Yes</td><td>Check with vendor</td></tr>
+            <tr><th scope="row">World Schools, Asian Parl., Australs</th><td>Yes, built-in presets</td><td>World Schools</td><td>Yes</td><td>Yes</td><td>Check with vendor</td></tr>
+            <tr><th scope="row">Policy, LD, Public Forum</th><td>As two-team debates</td><td>Yes, native</td><td>As two-team debates</td><td>As two-team debates</td><td>Yes</td></tr>
+            <tr><th scope="row">Congress, speech events</th><td>No</td><td>Yes</td><td>No</td><td>No</td><td>Yes</td></tr>
+            <tr><th scope="row">Mutual-preference judging</th><td>No</td><td>Yes</td><td>No</td><td>No</td><td>Check with vendor</td></tr>
+            <tr><th scope="row">Cost</th><td>Free Basic plan; Pro $15 per tournament</td><td>First 50 entries free, then $1 per entry</td><td>Free software; you pay for a server</td><td>Paid per tournament</td><td>Paid</td></tr>
+            <tr><th scope="row">Setup</th><td>Minutes, in the browser</td><td>In the browser; host must represent a school</td><td>Install on your own server</td><td>In the browser</td><td>In the browser</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted" style="font-size:13px">Tabroom.com's fees are from its own documentation (docs.tabroom.com/Tabroom_Fees). Check each vendor's site for current prices before you decide.</p>
+
+      <h2>For tournaments in the United States</h2>
+      <p><strong>If you run a high-school tournament on the NSDA circuit</strong>, with Congress, individual events (Oratory, Extemp, Interp) and mutual-preference judging, use Tabroom.com. Most US coaches and judges already have Tabroom accounts, and it handles entries, fees and judge obligations as well as tabulation.</p>
+      <p><strong>If you run an APDA parliamentary tournament</strong>, a college or club tournament, or a debate-only event in Public Forum, Policy or Lincoln-Douglas, NekoTab is a good fit:</p>
+      <ul>
+        <li>There is an <strong>APDA preset</strong> (two teams of two, the usual speaker score range) and power-pairing with side balancing.</li>
+        <li><strong>Public Forum and Policy</strong> are set up as two-team debates with two speakers; <strong>Lincoln-Douglas</strong> with one speaker per side.</li>
+        <li>Judges submit <strong>ballots</strong> from their phones; the tab team can confirm each one before it counts.</li>
+        <li><strong>Standings</strong> update as ballots come in, with the tiebreaks you choose, and the break and elimination rounds are generated for you.</li>
+        <li>The free Basic plan runs the whole tournament. Pro ($15 per tournament) adds private ballot links for every judge, email to participants and tab assistants.</li>
+      </ul>
+      <p>What NekoTab does not do: Congress, speech events, mutual-preference judging, or collecting entry fees from schools. If you need those, Tabroom.com is the better choice.</p>
+
+      <h2>For parliamentary and schools tournaments anywhere</h2>
+      <p>For British Parliamentary, World Schools, Asian Parliamentary and Australs, the Tabbycat engine is what most university and schools championships use. Your choice is how you host it:</p>
+      <ul>
+        <li><strong>NekoTab</strong>: hosted for you, free Basic plan, plus a <a href="/debate-motions/">free bank of 36,000+ real motions</a>, registration forms, a CalicoTab importer, <a href="/tools/debate-timer/">NekoTimer</a> and Emet, an AI assistant you can use free from ChatGPT, Claude or Gemini.</li>
+        <li><strong>CalicoTab</strong>: hosted Tabbycat for a fee. If you have tournaments there, NekoTab can <a href="/calicotab-alternative/">import them from their public pages</a>.</li>
+        <li><strong>Self-hosted Tabbycat</strong>: free and open source, if you have someone to run a server.</li>
+      </ul>
+
+      <h2>Formats NekoTab supports</h2>
+      <p>British Parliamentary, World Schools (WSDC), Asian Parliamentary (UADC), Australs, Australian Easters, NZ Easters, Joynt Scroll, Canadian Parliamentary, APDA and public speaking have built-in presets. Public Forum, Policy, Lincoln-Douglas and local formats are set up by choosing the speakers per team, reply speeches, score range, draw rules and tiebreaks.</p>
+
+      <div class="mt-4 mb-4 p-4 bg-light rounded">
+        <h2 class="h4 mt-0">Try NekoTab on your next tournament</h2>
+        <p>Create a tournament in a few minutes. Teams can be pasted in as a list or imported from a spreadsheet.</p>
+        <a href="{% url 'register-tournament' %}" class="btn btn-primary btn-lg">Create a free tournament</a>
+        <a href="/pricing/" class="btn btn-outline-secondary btn-lg ml-2">See pricing</a>
+      </div>
+
+      <h2>Questions</h2>
+      <h3 class="h5">What is the best debate tournament software for ballots, standings and multiple formats?</h3>
+      <p>It depends on the formats you run. For parliamentary and schools formats, a Tabbycat-based system: NekoTab (free plan), CalicoTab (paid) or self-hosted Tabbycat. For US school circuits with speech events and judge preferences, Tabroom.com. All of them take ballots online and keep live standings.</p>
+      <h3 class="h5">Is there free debate tournament software?</h3>
+      <p>Yes. NekoTab's Basic plan runs a whole tournament free (with ads). Tabbycat is free if you host it yourself. Tabroom.com's first 50 entries per tournament are free, then $1 per entry.</p>
+      <h3 class="h5">Does NekoTab support Public Forum, Policy and Lincoln-Douglas?</h3>
+      <p>Yes, as two-team debates with the speaker count, score range and tiebreaks you set. It does not run individual speech events, Congress or mutual-preference judging.</p>
+      <h3 class="h5">How do online ballots work?</h3>
+      <p>Each judge gets a private link or signs in, enters the result and speaker scores on a phone, and submits. The tab team can require a second person to confirm each ballot. Once confirmed, the standings update straight away.</p>
+
+      <p class="mt-4" style="font-size:14px">Related: <a href="/free-debate-tab-software/">free debate tab software</a> · <a href="/bp-debate-tabulation/">BP tabulation</a> · <a href="/tabroom-alternative/">NekoTab and Tabroom</a> · <a href="/calicotab-alternative/">moving from CalicoTab</a> · <a href="/learn/">debate guides</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

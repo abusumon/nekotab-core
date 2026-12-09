@@ -5,7 +5,7 @@
 {% block og-title %}Free Debate Tab Software for Every Format | NekoTab{% endblock %}
 
 {% block extra-head %}
-<meta name="description" content="NekoTab is free debate tabulation software for BP, WSDC, Australs, AP, PF, LD, and Policy. Automated draws, digital ballots, live standings, motion bank, ticketing, and website builder — all free, no setup required.">
+<meta name="description" content="NekoTab is free debate tabulation software for BP, WSDC, Australs, Asian Parliamentary, APDA, PF, LD and Policy: automated draws, online ballots, live standings and breaks, with a free Basic plan and nothing to install.">
 <meta name="keywords" content="free debate tabulation software, debate tab software, debate tournament software, BP tabulation, WSDC tabulation, Australs tab, parliamentary debate software, free debate management, online debate tab, debate draw software, debate ballot software, nekotab">
 <link rel="canonical" href="https://nekotab.com/free-debate-tab-software/" />
 <script type="application/ld+json">
@@ -26,22 +26,22 @@
     {
       "@type": "Question",
       "name": "Is NekoTab really free debate tabulation software?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Yes. NekoTab is completely free for tournament directors. There are no per-tournament fees, no subscription costs, and no technical setup required. Create an account and start tabbing in under 3 minutes. NekoTab is open-source and community supported."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Basic plan runs a complete tournament for free: unlimited teams, judges and rounds, draws, ballots, standings, breaks and public results, with ads. NekoTab Pro is an optional $15 per tournament for private ballot links, email to participants, tab assistants and no ads. Nothing to install."}
     },
     {
       "@type": "Question",
       "name": "What debate formats does NekoTab support?",
-      "acceptedAnswer": {"@type": "Answer", "text": "NekoTab supports British Parliamentary (BP), World Schools Debate (WSDC), Australs/3v3, Asian Parliamentary (AP), Public Forum (PF), Lincoln-Douglas (LD), Policy Debate, and Congress Debate. Speaker counts, sides, scoring, and draw rules are all configurable per tournament."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Built-in presets for British Parliamentary (BP), World Schools (WSDC), Asian Parliamentary (UADC), Australs, Australian and NZ Easters, Joynt Scroll, Canadian Parliamentary, APDA and public speaking. Public Forum, Lincoln-Douglas and Policy run as two-team debates with the speaker count and scoring you set. Congress and individual speech events are not supported."}
     },
     {
       "@type": "Question",
       "name": "How does NekoTab compare to Tabroom.com?",
-      "acceptedAnswer": {"@type": "Answer", "text": "NekoTab and Tabroom.com are both free debate management tools. NekoTab is designed specifically for parliamentary debate formats (BP, WSDC, Australs) with better automated draw algorithms and adjudicator conflict detection. NekoTab also includes a global Motion Bank, event ticketing, schedule planner, registration forms, and a website builder for debate organizations — all in one platform. Tabroom.com is stronger for US-based formats like Policy, LD, and PF at the school/regional level."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Tabroom.com, run by the NSDA, is the standard for US school speech and debate, including Congress, speech events and mutual-preference judging; its first 50 entries per tournament are free, then $1 per entry. NekoTab is built for parliamentary and schools formats (BP, WSDC, Asian Parliamentary, Australs, APDA), has a free Basic plan, and adds a free motion bank and registration forms."}
     },
     {
       "@type": "Question",
       "name": "Does NekoTab work for large tournaments with 100+ teams?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Yes. NekoTab is used by national and international championship tournaments with hundreds of teams, dozens of adjudicators, and multiple rounds running simultaneously. The platform handles power-pairing, adjudicator allocation, and break calculations at any scale."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. NekoTab runs on Tabbycat, the engine used at world and national championships with hundreds of teams. Power-pairing, adjudicator allocation and break calculations work the same at any size."}
     },
     {
       "@type": "Question",
@@ -79,14 +79,14 @@
 
       <h1>Free Debate Tabulation Software for Every Format</h1>
 
-      <p class="lead mt-2 mb-4">NekoTab is completely free debate tournament management software. Run BP, WSDC, Australs, AP, PF, LD, Policy, and Congress tournaments with automated draws, digital ballots, live standings, and break calculations — all from your browser. No fees, no installation, no technical setup.</p>
+      <p class="lead mt-2 mb-4">NekoTab is debate tournament software with a free plan. Run BP, WSDC, Australs, Asian Parliamentary, APDA, PF, LD and Policy tournaments with automated draws, online ballots, live standings and break calculations, all from your browser, with nothing to install.</p>
 
       <div class="text-center mb-4">
         <a href="{% url 'register-tournament' %}" class="btn btn-primary btn-lg">Create Your First Tournament — Free →</a>
       </div>
 
       <h2>Why NekoTab is Free</h2>
-      <p>NekoTab is built on <a href="https://github.com/TabbyCat/tabbycat" rel="noopener noreferrer" target="_blank">Tabbycat</a>, the open-source debate tabulation engine used by hundreds of tournaments worldwide. NekoTab hosts it for you — no server setup, no Docker, no command line — so tournament directors can focus on running their tournament rather than managing infrastructure.</p>
+      <p>NekoTab is built on <a href="https://github.com/TabbycatDebate/tabbycat" rel="noopener noreferrer" target="_blank">Tabbycat</a>, the open-source debate tabulation engine used by hundreds of tournaments worldwide. NekoTab hosts it for you (no server, no Docker, no command line). The Basic plan is free for a whole tournament and shows ads; <a href="/pricing/">NekoTab Pro</a> is $15 per tournament for private ballot links, email to participants, tab assistants and no ads.</p>
 
       <h2>Debate Formats Supported</h2>
       <div class="row mb-4">
@@ -94,16 +94,17 @@
           <ul>
             <li><strong>British Parliamentary (BP)</strong> — four-team draws, side balancing, iron person handling</li>
             <li><strong>World Schools (WSDC)</strong> — three-member teams, WSDC-style speaker scoring</li>
-            <li><strong>Australs / 3v3</strong> — three-team parliamentary, Australs power-pairing rules</li>
-            <li><strong>Asian Parliamentary (AP)</strong> — three-member team format</li>
+            <li><strong>Australs</strong> — two teams of three, plus Australian and NZ Easters and Joynt Scroll presets</li>
+            <li><strong>Asian Parliamentary (AP)</strong> — UADC rules, three speakers plus reply</li>
+            <li><strong>APDA and Canadian Parliamentary</strong> — two speakers per team</li>
           </ul>
         </div>
         <div class="col-md-6">
           <ul>
-            <li><strong>Public Forum (PF)</strong> — two-person team format</li>
-            <li><strong>Lincoln-Douglas (LD)</strong> — one-on-one individual format</li>
-            <li><strong>Policy Debate</strong> — two-person team, cross-examination format</li>
-            <li><strong>Congress Debate</strong> — legislative format with speaker scoring</li>
+            <li><strong>Public Forum (PF)</strong> — two-team debate, two speakers each</li>
+            <li><strong>Lincoln-Douglas (LD)</strong> — two-team debate, one speaker each</li>
+            <li><strong>Policy Debate</strong> — two-team debate, two speakers each</li>
+            <li><strong>Public speaking</strong> — rooms of up to six speakers</li>
           </ul>
         </div>
       </div>
@@ -191,7 +192,7 @@
             <tr><td>Org Website Builder</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
             <tr><td>Schedule Planner</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
             <tr><td>Registration Forms</td><td>✅</td><td>✅</td><td>Partial</td><td>❌</td></tr>
-            <tr><td>Free to Use</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>Cost</td><td>Free Basic plan; Pro $15/tournament</td><td>First 50 entries free, then $1/entry</td><td>Paid per tournament</td><td>See their site</td></tr>
             <tr><td>No Installation</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
           </tbody>
         </table>
@@ -207,19 +208,19 @@
       <div class="accordion">
         <div class="card">
           <div class="card-header"><strong>Is NekoTab really free?</strong></div>
-          <div class="card-body">Yes. No per-tournament fees, no subscription, no setup costs. NekoTab is free for all debate tournament directors.</div>
+          <div class="card-body">Yes. The Basic plan runs a complete tournament for free, with ads. Pro is an optional $15 per tournament for private ballot links, email, tab assistants and no ads.</div>
         </div>
         <div class="card mt-2">
           <div class="card-header"><strong>What formats does NekoTab support?</strong></div>
-          <div class="card-body">BP, WSDC, Australs, AP, PF, LD, Policy, and Congress. All formats are configurable for speaker counts, sides, and scoring rules.</div>
+          <div class="card-body">BP, WSDC, Asian Parliamentary, Australs, Easters, Joynt, Canadian Parliamentary, APDA and public speaking presets; PF, LD and Policy as two-team debates. Congress and speech events are not supported.</div>
         </div>
         <div class="card mt-2">
           <div class="card-header"><strong>How does NekoTab compare to Tabroom.com?</strong></div>
-          <div class="card-body">NekoTab is stronger for parliamentary formats (BP, WSDC, Australs) and includes a motion bank, ticketing, website builder, and schedule planner that Tabroom.com doesn't have. Tabroom.com has stronger support for US-based formats at the school circuit level.</div>
+          <div class="card-body">NekoTab is built for parliamentary and schools formats (BP, WSDC, Asian Parliamentary, Australs, APDA) and has a free plan and motion bank. Tabroom.com is the standard for US school circuits with speech events, Congress and mutual-preference judging. <a href="/tabroom-alternative/">Full comparison</a>.</div>
         </div>
         <div class="card mt-2">
           <div class="card-header"><strong>Can NekoTab handle large tournaments?</strong></div>
-          <div class="card-body">Yes. NekoTab is used by national and international championships with 100+ teams and hundreds of adjudicators.</div>
+          <div class="card-body">Yes. NekoTab runs on Tabbycat, the engine used at world and national championships with hundreds of teams.</div>
         </div>
       </div>
 
