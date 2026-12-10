@@ -1,0 +1,94 @@
+{% load i18n %}{% if show %}
+<style>
+  .nk-cl { --cl-bg: #f5f0e8; --cl-line: #e6dccb; --cl-ink: #1f1e1d; --cl-muted: #6b6760; --cl-clay: #d97757; --cl-clay-dark: #bd5d3a;
+    position: relative; background: var(--cl-bg); color: var(--cl-ink); border: 1px solid var(--cl-line); border-left: 5px solid var(--cl-clay);
+    border-radius: 14px; padding: 16px 16px 12px; margin-bottom: 16px; font-size: .95rem; line-height: 1.45; }
+  .nk-cl[hidden] { display: none; }
+  .nk-cl-head { display: flex; gap: 12px; align-items: flex-start; padding-right: 26px; }
+  .nk-cl-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 11px; background: var(--cl-clay); color: #fff; display: grid; place-items: center; }
+  .nk-cl-icon svg { width: 22px; height: 22px; }
+  .nk-cl-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cl-clay-dark); margin: 0 0 2px; }
+  .nk-cl h4 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 800; color: var(--cl-ink); font-family: Georgia, "Times New Roman", serif; }
+  .nk-cl p { margin: 0; color: var(--cl-muted); }
+  .nk-cl-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+  .nk-cl-prompts li { background: #fff; border: 1px solid var(--cl-line); border-radius: 99px; padding: 4px 11px; font-size: .84rem; color: var(--cl-ink); }
+  .nk-cl-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .nk-cl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 10px;
+    font-weight: 700; font-size: .92rem; text-decoration: none !important; cursor: pointer; border: 1px solid var(--cl-clay); }
+  .nk-cl-btn.main { background: var(--cl-clay); color: #fff !important; }
+  .nk-cl-btn.main:hover { background: var(--cl-clay-dark); border-color: var(--cl-clay-dark); }
+  .nk-cl-btn.ghost { background: transparent; color: var(--cl-clay-dark) !important; }
+  .nk-cl details { margin-top: 12px; border-top: 1px dashed var(--cl-line); padding-top: 10px; }
+  .nk-cl summary { cursor: pointer; font-weight: 700; color: var(--cl-ink); min-height: 32px; display: flex; align-items: center; }
+  .nk-cl ol { margin: 8px 0 4px; padding-left: 20px; color: var(--cl-ink); }
+  .nk-cl ol li { margin-bottom: 8px; }
+  .nk-cl-url { display: flex; gap: 6px; margin-top: 6px; max-width: 420px; }
+  .nk-cl-url code { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--cl-line); border-radius: 8px; padding: 8px 10px; color: var(--cl-ink);
+    font-size: .88rem; overflow-x: auto; white-space: nowrap; }
+  .nk-cl-url button { flex-shrink: 0; min-height: 38px; border-radius: 8px; border: 1px solid var(--cl-clay); background: #fff; color: var(--cl-clay-dark); font-weight: 700; padding: 0 12px; cursor: pointer; }
+  .nk-cl-fine { font-size: .76rem; color: var(--cl-muted); margin-top: 8px !important; }
+  .nk-cl-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: var(--cl-muted); font-size: 1.3rem; line-height: 1; cursor: pointer; border-radius: 8px; }
+  .nk-cl-x:hover { background: rgba(0,0,0,.05); }
+  @media (max-width: 576px) {
+    .nk-cl { padding: 14px 12px 10px; }
+    .nk-cl-icon { width: 34px; height: 34px; }
+    .nk-cl-actions .nk-cl-btn { flex: 1 1 100%; }
+    .nk-cl-prompts li:nth-child(n+3) { display: none; }
+  }
+</style>
+<section class="nk-cl" id="nk-cl-{{ variant }}" data-key="nk-claude-{{ variant }}" aria-label="{% trans 'Use NekoTab in Claude' %}">
+  <button type="button" class="nk-cl-x" aria-label="{% trans 'Hide' %}" title="{% trans 'Hide' %}">&times;</button>
+  <div class="nk-cl-head">
+    <span class="nk-cl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0V8zM12 17v5"/></svg></span>
+    <div>
+      {% if variant == 'config' %}
+        <p class="nk-cl-kicker">{% trans "New: works with Claude" %}</p>
+        <h4>{% trans "You can now edit this configuration from Claude" %}</h4>
+        <p>{% trans "Connect NekoTab to Claude, then just say what you want changed. Claude reads the settings, changes them and tells you what it did. It works on Claude's free plan." %}</p>
+      {% else %}
+        <p class="nk-cl-kicker">{% trans "New: works with Claude" %}</p>
+        <h4>{% trans "Use NekoTab in Claude" %}</h4>
+        <p>{% trans "Connect NekoTab to Claude once and run this tournament by chatting: teams, draws, judges, ballots and results. It works on Claude's free plan." %}</p>
+      {% endif %}
+    </div>
+  </div>
+  <ul class="nk-cl-prompts">{% for p in prompts %}<li>&ldquo;{{ p }}&rdquo;</li>{% endfor %}</ul>
+  <div class="nk-cl-actions">
+    <a class="nk-cl-btn main" href="{{ connectors_url }}" target="_blank" rel="noopener">{% if variant == 'config' %}{% trans "Try it now in Claude" %}{% else %}{% trans "Connect to Claude" %}{% endif %} &rarr;</a>
+    <button type="button" class="nk-cl-btn ghost" data-copy="{{ mcp_url }}">{% trans "Copy connector URL" %}</button>
+  </div>
+  <details>
+    <summary>{% trans "How to connect (1 minute)" %}</summary>
+    <ol>
+      <li>{% blocktrans trimmed %}In Claude, open <b>Customize &rsaquo; Connectors</b> (or <b>Settings &rsaquo; Connectors</b>) and choose <b>Add custom connector</b>.{% endblocktrans %}</li>
+      <li>{% trans "Name it NekoTab and paste this URL, then press Add:" %}
+        <div class="nk-cl-url"><code>{{ mcp_url }}</code><button type="button" data-copy="{{ mcp_url }}">{% trans "Copy" %}</button></div></li>
+      <li>{% blocktrans trimmed %}Press <b>Connect</b>, sign in to NekoTab and allow access. In a new chat, make sure NekoTab is switched on in the tools menu, then ask away.{% endblocktrans %}</li>
+    </ol>
+    <p class="nk-cl-fine">{% blocktrans trimmed %}Claude's free plan allows one custom connector. Big changes (like releasing a draw) still ask you to approve them in NekoTab first. NekoTab isn't made by Anthropic; Claude is Anthropic's trademark.{% endblocktrans %}</p>
+  </details>
+</section>
+<script>
+(function () {
+  var box = document.getElementById('nk-cl-{{ variant|escapejs }}');
+  if (!box) return;
+  var key = box.getAttribute('data-key');
+  try {
+    var until = parseInt(localStorage.getItem(key) || '0', 10);
+    if (until && until > Date.now()) { box.hidden = true; return; }
+  } catch (e) {}
+  box.querySelector('.nk-cl-x').addEventListener('click', function () {
+    box.hidden = true;
+    try { localStorage.setItem(key, String(Date.now() + 30 * 864e5)); } catch (e) {}   // back after 30 days
+  });
+  box.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.getAttribute('data-copy'), label = b.textContent;
+      function done() { b.textContent = '{% trans "Copied" %} ✓'; setTimeout(function () { b.textContent = label; }, 1800); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { window.prompt('', text); }); }
+      else { window.prompt('{% trans "Copy this URL" %}', text); }
+    });
+  });
+})();
+</script>
+{% endif %}

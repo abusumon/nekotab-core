@@ -1,5 +1,5 @@
 {% extends "assistant_tournament_index.html" %}
-{% load i18n debate_tags static %}
+{% load i18n debate_tags static claude_connect %}
 
 {% block content %}
 
@@ -71,6 +71,8 @@
     </div>
 
   {% endif %}
+
+  {% claude_connect_banner "overview" %}
 
   {{ block.super }}
 

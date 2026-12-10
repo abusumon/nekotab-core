@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load debate_tags add_field_css i18n %}
+{% load debate_tags add_field_css i18n claude_connect %}
 
 {% block page-title %}{% trans "Configuration" %}{% endblock %}
 {% block head-title %}<span class="emoji">🔧</span> {% trans "Configuration" %}{% endblock %}
 
 {% block content %}
+
+{% claude_connect_banner "config" %}
 
 <div class="row">
 

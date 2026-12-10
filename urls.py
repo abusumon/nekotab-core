@@ -55,7 +55,7 @@ urlpatterns = [
         name='tabbycat-index'),
     # Private NekoTab dashboard (/me/, /emet/, /portal/, /team/, /competitions/, /join/ and their /analytics/ editors) when installed; it
     # takes over /me/ ahead of the stock dashboard below.
-    *([re_path(r'^(?=(?:me|emet|portal|og|team|competitions|join|club|weekly|debaters|online-debate-competition|import-from-calicotab|debate-tournament-analyzer)(?:/|$)|analytics/(?:team|featured|competitions|join|marketing|clubs|adsense|emet|digest|weekly|inbox|cleanup)(?:/|$))',
+    *([re_path(r'^(?=(?:me|emet|portal|og|team|competitions|join|club|weekly|debaters|online-debate-competition|import-from-calicotab|debate-tournament-analyzer)(?:/|$)|analytics/(?:team|featured|competitions|join|marketing|clubs|adsense|emet|mcp|digest|weekly|inbox|cleanup)(?:/|$))',
              include('portal.urls'))]
       if 'portal' in settings.INSTALLED_APPS else []),
     path('me/',
