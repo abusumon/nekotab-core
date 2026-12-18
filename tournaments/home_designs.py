@@ -135,7 +135,7 @@ def home_links(t, pref, on_subdomain=False):
     if on('speaker_tab_released'):
         add('speaker-tab', _("Speaker tab"), tourl('standings-public-tab-speaker'), 'speaker', 'tab', True)
     if on('break_category_tabs_released'):
-        for c in t.break_categories_nongeneral:
+        for c in t.break_categories_nongeneral():
             add(f'bc-{c.slug}', _("%(category)s team tab") % {'category': c.name},
                 tourl('standings-public-tab-break-category', category=c.slug), 'tab', 'tab')
     if on('speaker_category_tabs_released'):
