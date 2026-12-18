@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load debate_tags i18n static content_tags ad_tags %}{% comment %}
+  What every home page design shares: page resets, metadata, the skip link, messages,
+  and the search box script. A design fills in `fonts`, `design-css` and `design`.
+  Colours and layout belong to the design; nothing here should be visible on its own.
+{% endcomment %}
+{% block body-class %}hd hd-{{ design }}{% endblock %}
+{% block noindex %}{% if preview or pref.search_engine_indexing == "none" %}<meta name="robots" content="noindex">{% elif not meets_content_threshold %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block page-title %}{{ tournament.name }}{% endblock %}
+{% block extra-head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{% block fonts %}{% endblock %}
+{{ event_jsonld|json_script:"hd-event" }}
+<script>(function(){var d=document.getElementById('hd-event');d.type='application/ld+json';d.removeAttribute('id');})();</script>
+{% endblock %}
+{% block extra-css %}
+<style>
+  html { height: auto; }
+  body.hd { margin: 0; padding: 0; height: auto; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  body.hd > .container-fluid { padding: 0; max-width: none; }
+  body.hd main.main { display: flex; flex-direction: column; min-height: 100vh; padding: 0; margin: 0; }
+  body.hd main.main > .row { margin: 0; order: 0; flex: 1 0 auto; }
+  body.hd main.main > .row > .col { padding: 0; min-width: 0; display: flex; flex-direction: column; }
+  body.hd main.main > :not(.row) { order: 5; }  /* shared notices and ad units follow the design instead of sitting on top of it */
+  body.hd > footer.footer { display: none; }
+  .hd-page, .hd-page * { box-sizing: border-box; }
+  .hd-page { flex: 1 0 auto; width: 100%; position: relative; overflow-x: clip; overflow-wrap: break-word; line-height: 1.5; font-size: 16px; }
+  .hd-page a { color: inherit; text-decoration: none; }
+  :where(.hd-page) h1, :where(.hd-page) h2, :where(.hd-page) h3, :where(.hd-page) p, :where(.hd-page) ul, :where(.hd-page) ol, :where(.hd-page) dl, :where(.hd-page) dt, :where(.hd-page) dd { margin: 0; padding: 0; }
+  .hd-page h1, .hd-page h2, .hd-page h3 { font-family: inherit; color: inherit; }
+  :where(.hd-page) ul, :where(.hd-page) ol { list-style: none; }
+  .hd-page img { max-width: none; }
+  .hd-page h1.tall { line-height: 1.3 !important; letter-spacing: 0 !important; }
+  .hd-page :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .hd-i { width: 1.25em; height: 1.25em; flex: none; display: block; }
+  .hd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hd-skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: #000; color: #fff !important; padding: 10px 16px; border-radius: 8px; }
+  .hd-skip:focus { left: 8px; }
+  .hd-scroll { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .hd-scroll::-webkit-scrollbar { display: none; }
+  .hd-scroll > * { flex: none; white-space: nowrap; }
+  .hd-msg { padding: 10px 16px; background: #fff7d6; color: #3b2f00; font-size: .95rem; }
+  .hd-text p { margin: 0 0 .7em; } .hd-text p:last-child { margin-bottom: 0; }
+  .hd-text a { text-decoration: underline; text-underline-offset: 3px; }
+  .hd-text img { max-width: 100%; height: auto; } .hd-text ul { list-style: disc; padding-left: 1.2em; }
+  .hd-text table { display: block; overflow-x: auto; max-width: 100%; }
+  /* Find box */
+  .hd-find { position: relative; }
+  .hd-find input { width: 100%; font: inherit; color: inherit; background: none; border: 0; outline: 0; min-height: 44px; padding: 0; -webkit-appearance: none; }
+  .hd-find input::placeholder { color: inherit; opacity: .6; }
+  .hd-find kbd { white-space: nowrap; font: inherit; font-size: .82em; background: none; color: inherit; box-shadow: none; padding: 0; }
+  .hd-find-list { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 30; max-height: 320px; overflow: auto; padding: 6px !important; }
+  .hd-find-list[hidden] { display: none; }
+  .hd-find-list a, .hd-find-list span { display: block; padding: 10px 14px; border-radius: 8px; }
+  @media (hover: none) { .hd-find kbd, .hd-key { display: none !important; } }
+  @media (prefers-reduced-motion: no-preference) { .hd-page a, .hd-page button { transition: color .15s, background-color .15s, border-color .15s, transform .15s; } }
+  @media print { .hd-find, .hd-page nav { display: none; } }
+  {% block design-css %}{% endblock %}
+</style>
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block header %}{% endblock %}
+{% block subheader %}{% endblock %}
+{% block ad_above_footer %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<a class="hd-skip" href="#hd-main">{% trans "Skip to main content" %}</a>
+{% for message in messages %}<div class="hd-msg" role="status">{{ message }}</div>{% endfor %}
+<div class="hd-page">{% block design %}{% endblock %}</div>
+{% if home %}{{ home.find|json_script:"hd-links" }}{% endif %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ request.scheme }}://{{ request.get_host }}/"},{"@type":"ListItem","position":2,"name":"{{ tournament.short_name|default:tournament.name|escapejs }}"}]}
+</script>
+<script>
+(function () {
+  // Greeting by the visitor's own clock.
+  var g = document.querySelector('[data-hd-greet]');
+  if (g) { var h = new Date().getHours(); g.textContent = g.getAttribute(h < 5 ? 'data-night' : h < 12 ? 'data-am' : h < 17 ? 'data-pm' : 'data-eve'); }
+  // Bring the round being played into view in a long row of rounds.
+  var now = document.querySelector('[aria-current="step"]');
+  if (now) now.parentNode.scrollLeft = now.offsetLeft - now.parentNode.offsetLeft - now.parentNode.clientWidth / 2 + now.offsetWidth / 2;
+  var src = document.getElementById('hd-links'), links = src ? JSON.parse(src.textContent) : [];
+  var box = document.querySelector('.hd-find'), input = box && box.querySelector('input'), list = box && box.querySelector('.hd-find-list');
+  function show() {
+    var q = input.value.trim().toLowerCase(); list.textContent = '';
+    var hits = links.filter(function (l) { return !q || l.label.toLowerCase().indexOf(q) > -1; }).slice(0, 8);
+    if (!hits.length) { var s = document.createElement('span'); s.textContent = box.getAttribute('data-none'); list.appendChild(s); }
+    hits.forEach(function (l) { var li = document.createElement('li'), a = document.createElement('a'); a.href = l.url; a.textContent = l.label; li.appendChild(a); list.appendChild(li); });
+    list.hidden = false;
+  }
+  if (input) {
+    input.addEventListener('focus', show); input.addEventListener('input', show);
+    box.addEventListener('submit', function (e) { e.preventDefault(); var a = list.querySelector('a'); if (a) location.href = a.href; });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) list.hidden = true; });
+    box.addEventListener('keydown', function (e) {
+      var items = [].slice.call(list.querySelectorAll('a')), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && items[i + 1]) { e.preventDefault(); items[i + 1].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (items[i - 1] || input).focus(); }
+      if (e.key === 'Escape') { list.hidden = true; input.blur(); }
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || ''), typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable;
+    if (input && ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key || '').toLowerCase() === 'k'))) { e.preventDefault(); input.focus(); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey || !document.querySelector('.hd-key')) return;
+    var hit = links.filter(function (l) { return l.shortcut && l.shortcut === (e.key || '').toUpperCase(); })[0];
+    if (hit) location.href = hit.url;
+  });
+})();
+</script>
+{% endblock content %}

@@ -1,0 +1,79 @@
+{% load i18n static debate_tags %}{% comment %}
+  Choose the public home page: six thumbnails in one row, opening left to right as the
+  pointer, keyboard or a tap reaches them. On phones the row scrolls sideways instead.
+{% endcomment %}
+<style>
+  .nk-home { margin-bottom: 18px; }
+  .nk-home summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 0; }
+  .nk-home summary::-webkit-details-marker { display: none; }
+  .nk-home summary h4 { margin: 0; font-weight: 700; font-size: 1.3rem; } .nk-home summary span { color: #52525b; } .nk-home summary b { margin-left: auto; color: #0B3D91; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .nk-home[open] summary b { display: none; }
+  .nk-strip { display: flex; gap: 8px; height: 372px; list-style: none; margin: 0; padding: 0; }
+  .nk-strip > li { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; border-radius: 14px; background: #e9e9ec; border: 1px solid #c9c9cf; cursor: pointer; transition: flex-grow .42s cubic-bezier(.2,.7,.2,1); }
+  .nk-strip > li.open { flex-grow: 5.2; cursor: default; } .nk-strip > li.used { border: 2px solid #0B3D91; }
+  .nk-strip img.shot { position: absolute; left: 0; top: 0; height: calc(100% - 46px); width: auto; max-width: none; min-width: 100%; object-fit: cover; object-position: left top; transform: translateX(var(--x, 0)); transition: transform .42s cubic-bezier(.2,.7,.2,1); }
+  .nk-strip .open img.shot { transform: none; } .nk-strip .d-editorial { --x: -30px; } .nk-strip .d-swiss { --x: -138px; } .nk-strip .d-chamber { --x: -206px; }
+  .nk-strip .foot { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; color: #18181b; padding: 11px 14px 12px; min-height: 48px; }
+  .nk-strip .nm { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; line-height: 1.5; } .nk-strip .tag { font-size: .74rem; font-weight: 600; background: #0B3D91; color: #fff; border-radius: 99px; padding: 1px 9px; }
+  .nk-strip li:not(.open) .nm .tag.t { display: none; }
+  .nk-strip .more { display: none; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 3px; } .nk-strip .open .more { display: flex; animation: nk-in .3s .12s both; } @keyframes nk-in { from { opacity: 0; } }
+  .nk-strip .more p { margin: 0; flex: 1 1 220px; color: #52525b; font-size: .93rem; line-height: 1.35; } .nk-strip form { margin: 0; }
+  .nk-strip .go, .nk-strip .see { min-height: 40px; border-radius: 9px; padding: 8px 15px; font-weight: 600; font-size: .93rem; line-height: 1.4; display: inline-block; border: 1px solid #0B3D91; } .nk-strip .go { background: #0B3D91; color: #fff; } .nk-strip .go:hover { background: #0e4bb3; color: #fff; } .nk-strip .see { background: #fff; color: #0B3D91; }
+  .nk-strip .pick { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border: 0; padding: 0; z-index: 1; } .nk-strip .open .pick { display: none; } .nk-strip .pick:focus-visible { outline: 3px solid #0B3D91; outline-offset: -4px; border-radius: 14px; }
+  .nk-emet { position: absolute; inset: 0 0 46px; background: #0c0c0e; color: #fff; overflow: hidden; }
+  .nk-emet img { position: absolute; left: 22px; top: 24px; width: 64px; height: 64px; }
+  .nk-emet .say { position: absolute; left: 22px; top: 108px; width: 400px; background: #26262b; border-radius: 4px 16px 16px; padding: 12px 16px; font-size: .96rem; line-height: 1.4; }
+  .nk-emet .page { position: absolute; left: 60px; top: 196px; width: 420px; height: 200px; background: #fffaf0; border-radius: 10px 10px 0 0; padding: 16px 18px; } .nk-emet .page i { display: block; border-radius: 4px; background: #b3261e; height: 22px; width: 62%; margin-bottom: 10px; } .nk-emet .page i + i { background: #23201a; height: 8px; width: 84%; } .nk-emet .page i + i + i { width: 48%; } .nk-emet .page i:last-child { background: #f0c24b; height: 50px; width: 100%; margin-top: 16px; }
+  .nk-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 14px 0 16px; padding: 12px 16px; background: #f4f4f6; border-radius: 12px; color: #3f3f46; } .nk-teams a { font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; color: #0B3D91; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 860px) {
+    .nk-strip { height: 352px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -8px; padding: 0 8px 8px; -webkit-overflow-scrolling: touch; }
+    .nk-strip > li, .nk-strip > li.open { flex: 0 0 min(84%, 330px); scroll-snap-align: center; } .nk-strip img.shot { height: calc(100% - 130px); transform: none; } .nk-strip .more { display: flex; } .nk-strip .more p { flex-basis: 100%; } .nk-strip .pick { display: none; } .nk-strip li:not(.open) .nm .tag.t { display: inline; } .nk-emet { inset: 0 0 130px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nk-strip > li { transition: none; } .nk-strip .open .more { animation: none; } }
+</style>
+<details class="nk-home" {% if home_picker_open %}open{% endif %}>
+  <summary><h4>{% trans "Choose your home page" %}</h4><span>{% if home_design == "standard" %}{% trans "What visitors see first. You can switch at any time." %}{% elif home_design == "custom" %}{% trans "In use: your Emet design" %}{% else %}{% for d in home_designs %}{% if d.id == home_design %}{% blocktrans trimmed with name=d.name %}In use: {{ name }}{% endblocktrans %}{% endif %}{% endfor %}{% endif %}</span><b>{% trans "Change design" %}</b></summary>
+  <ul class="nk-strip">
+    {% tournamenturl 'tournament-home-design' as design_url %}{% tournamenturl 'tournament-public-index' as public_url %}
+    {% for d in home_designs %}
+    <li class="d-{{ d.id }} {% if d.id == home_design %}used open{% elif forloop.first and home_design == 'standard' %}open{% endif %}">
+      <img class="shot" src="{% static 'home/' %}{{ d.id }}.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+      <div class="foot"><div class="nm">{{ d.name }}{% if d.id == home_design %}<span class="tag">{% trans "In use" %}</span>{% endif %}</div>
+        <div class="more"><p>{{ d.line }}</p>
+          <a class="see" href="{{ public_url }}?design={{ d.id }}" target="_blank" rel="noopener">{% trans "Preview" %}</a>
+          <form method="post" action="{{ design_url }}">{% csrf_token %}<input type="hidden" name="design" value="{% if d.id == home_design %}standard{% else %}{{ d.id }}{% endif %}"><button class="{% if d.id == home_design %}see{% else %}go{% endif %}">{% if d.id == home_design %}{% trans "Back to standard" %}{% else %}{% trans "Use this design" %}{% endif %}</button></form>
+        </div></div>
+      <button class="pick" type="button" aria-label="{% blocktrans trimmed with name=d.name %}Show the {{ name }} design{% endblocktrans %}"></button>
+    </li>
+    {% endfor %}
+    {% if has_portal %}
+    <li class="{% if home_design == 'custom' %}used open{% endif %}">
+      <div class="nk-emet" aria-hidden="true"><img src="{% static 'logo.svg' %}" alt=""><div class="say">{% trans "Make our page red and gold like the university crest, with the draw right at the top." %}</div><div class="page"><i></i><i></i><i></i><i></i></div></div>
+      <div class="foot"><div class="nm" style="white-space:normal">{% trans "Design with Emet" %}{% if home_design == 'custom' %}<span class="tag">{% trans "In use" %}</span>{% else %}<span class="tag t">Pro</span>{% endif %}</div>
+        <div class="more"><p>{% trans "Describe the page you want and Emet builds it. Part of Pro and Club; uses more Emet credits than chat." %}</p>
+          {% if custom_design and home_design != 'custom' %}<form method="post" action="{{ design_url }}">{% csrf_token %}<input type="hidden" name="design" value="custom"><button class="see">{% trans "Use my Emet design" %}</button></form>{% endif %}
+          {% if home_design == 'custom' %}<form method="post" action="{{ design_url }}">{% csrf_token %}<input type="hidden" name="design" value="standard"><button class="see">{% trans "Back to standard" %}</button></form>{% endif %}
+          <a class="go" href="{{ main_site }}/portal/design/{{ tournament.slug }}/">{% trans "Open the studio" %}</a>
+        </div></div>
+      <button class="pick" type="button" aria-label="{% trans 'Show Design with Emet' %}"></button>
+    </li>
+    {% endif %}
+  </ul>
+</details>
+<script>
+(function () {
+  var strip = document.querySelector('.nk-strip'); if (!strip) return;
+  var cards = [].slice.call(strip.children), wait;
+  function open(card, focus) {
+    cards.forEach(function (c) { c.classList.toggle('open', c === card); });
+    if (focus) { var b = card.querySelector('.more a, .more button'); if (b) b.focus(); }
+  }
+  cards.forEach(function (card) {
+    card.addEventListener('mouseenter', function () { clearTimeout(wait); wait = setTimeout(function () { open(card); }, 90); });
+    card.querySelector('.pick').addEventListener('click', function () { open(card, true); });
+  });
+  var used = strip.querySelector('.used');
+  if (used && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = used.offsetLeft - strip.offsetLeft - 20;
+  strip.addEventListener('mouseleave', function () { clearTimeout(wait); });
+})();
+</script>

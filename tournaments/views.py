@@ -23,6 +23,7 @@ from users.permissions import Permission
 from utils.middleware import is_slug_dns_safe
 from django.utils.translation import gettext_lazy as _
 from django.views import View
+from django.views.decorators.cache import cache_page
 from django.views.generic.base import TemplateView
 from django.views.generic.edit import CreateView, FormView, UpdateView
 from django.forms import IntegerField
@@ -37,11 +38,12 @@ from results.prefetch import populate_confirmed_ballots
 from tournaments.models import Round
 from users.permissions import has_permission, Permission
 from utils.misc import build_tournament_absolute_uri, redirect_round, redirect_tournament, reverse_round, reverse_tournament
-from utils.mixins import (AdministratorMixin, AssistantMixin, CacheMixin, TabbycatPageTitlesMixin,
+from utils.mixins import (AdministratorMixin, AssistantMixin, TabbycatPageTitlesMixin,
                           WarnAboutDatabaseUseMixin, WarnAboutLegacySendgridConfigVarsMixin)
 from utils.tables import TabbycatTableBuilder
 from utils.views import ModelFormSetView, PostOnlyRedirectView, VueTableTemplateView
 
+from . import home_designs
 from .forms import (RoundWeightForm, ScheduleEventForm,
                     SetCurrentRoundMultipleBreakCategoriesForm,
                     SetCurrentRoundSingleBreakCategoryForm, TournamentConfigureForm,
@@ -303,8 +305,53 @@ class ClaimTournamentOwnershipView(LoginRequiredMixin, PostOnlyRedirectView):
         return redirect('tabbycat-index')
 
 
-class TournamentPublicHomeView(CacheMixin, TournamentMixin, TemplateView):
+class TournamentPublicHomeView(TournamentMixin, TemplateView):
+    """A tournament's public front page, in the design its director chose."""
+
     template_name = 'public_tournament_index.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        chosen = home_designs.design_of(self.tournament)
+        asked = request.GET.get('design')
+        self.preview = asked in home_designs.DESIGN_IDS or asked == home_designs.STANDARD
+        self.design = asked if self.preview else chosen
+        self.custom = home_designs.published_custom(self.tournament) if self.design == home_designs.CUSTOM else None
+        if self.design == home_designs.CUSTOM and self.custom is None:
+            self.design = home_designs.STANDARD
+        # The design is part of the cache key, so choosing another one shows at once.
+        version = getattr(self.custom, 'pk', '')
+        cached = cache_page(settings.PUBLIC_FAST_CACHE_TIMEOUT, key_prefix=f'home-{self.design}-{version}')
+        return cached(super().dispatch)(request, *args, **kwargs)
+
+    def get_template_names(self):
+        return [self.template_name if self.design == home_designs.STANDARD else f'home/{self.design}.html']
+
+    def add_design_context(self, kwargs):
+        t = self.tournament
+        subdomain = getattr(self.request, 'subdomain_tournament', None)
+        kwargs['home'] = home = home_designs.home_context(t, {
+            'teams': kwargs['team_count'], 'judges': kwargs['adj_count'], 'motions': kwargs['motion_count'],
+        }, on_subdomain=subdomain == t.slug)
+        kwargs['design'] = self.design
+        kwargs['preview'] = self.preview
+        user = self.request.user
+        kwargs['greet_name'] = (user.first_name or user.username) if user.is_authenticated else ''
+        block = kwargs['content_block']
+        event = {
+            '@context': 'https://schema.org', '@type': 'Event', 'name': t.name,
+            'description': f'{t.name} — debate tournament hosted on NekoTab.',
+            'url': self.request.build_absolute_uri('/' if subdomain == t.slug else self.request.path),
+            'organizer': {'@type': 'Organization', 'name': (block and block.host_organization) or t.name},
+        }
+        if block and block.start_date:
+            event['startDate'] = block.start_date.isoformat()
+        if block and block.end_date:
+            event['endDate'] = block.end_date.isoformat()
+        if block and block.location:
+            event['location'] = {'@type': 'Place', 'name': block.location}
+        kwargs['event_jsonld'] = event
+        if self.custom is not None:
+            kwargs['custom'] = self.custom.render(t, home)
 
     def get_context_data(self, **kwargs):
         kwargs['public_index'] = True
@@ -358,7 +405,33 @@ class TournamentPublicHomeView(CacheMixin, TournamentMixin, TemplateView):
         except Exception:
             kwargs['meets_content_threshold'] = False
 
+        kwargs['preview'] = self.preview
+        if self.design != home_designs.STANDARD:
+            self.add_design_context(kwargs)
         return super().get_context_data(**kwargs)
+
+
+class SetHomeDesignView(AdministratorMixin, TournamentMixin, PostOnlyRedirectView):
+    """Choose the design of the public home page from the admin overview."""
+
+    edit_permission = Permission.EDIT_SETTINGS
+
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse_tournament('tournament-admin-home', self.tournament)
+
+    def post(self, request, *args, **kwargs):
+        t = self.tournament
+        design = request.POST.get('design', '')
+        names = {home_designs.STANDARD: _("Standard"), home_designs.CUSTOM: _("Designed with Emet"),
+                 **{d[0]: d[1] for d in home_designs.DESIGNS}}
+        if design not in names:
+            messages.error(request, _("That design doesn't exist. Nothing was changed."))
+        elif design == home_designs.CUSTOM and home_designs.published_custom(t) is None:
+            messages.error(request, _("There is no published Emet design for this tournament yet."))
+        else:
+            t.preferences['public_features__home_design'] = design
+            messages.success(request, _("Your public home page now uses the %(design)s design.") % {'design': names[design]})
+        return super().post(request, *args, **kwargs)
 
 
 class BaseTournamentDashboardHomeView(TournamentMixin, WarnAboutDatabaseUseMixin, WarnAboutLegacySendgridConfigVarsMixin, TemplateView):
@@ -387,6 +460,12 @@ class BaseTournamentDashboardHomeView(TournamentMixin, WarnAboutDatabaseUseMixin
         base = getattr(settings, 'SUBDOMAIN_BASE_DOMAIN', '') or ''
         kwargs["main_site"] = f"https://{base}" if base else ''
         kwargs["has_portal"] = 'portal' in settings.INSTALLED_APPS
+        kwargs["home_design"] = home_designs.design_of(t)
+        kwargs["home_designs"] = [{'id': i, 'name': name, 'line': line} for i, name, line in home_designs.DESIGNS]
+        kwargs["custom_design"] = home_designs.published_custom(t)
+        # Open the picker while the tournament is being set up; afterwards it folds to one line.
+        kwargs["home_picker_open"] = kwargs["needs_teams"] or (
+            kwargs["home_design"] == home_designs.STANDARD and not t.round_set.filter(completed=True).exists())
 
         try:
             action_perm = has_permission(self.request.user, 'view.actionlogentry', self.tournament)

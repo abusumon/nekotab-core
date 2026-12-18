@@ -1,0 +1,102 @@
+{% extends "home/base_home.html" %}
+{% load i18n static debate_tags %}
+{% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">{% endblock %}
+{% block design-css %}
+  body.hd-horizon { background: #eceaf8; }
+  .hz { --ink: #17123a; --soft: #5b5680; --v: #5a2ee0; --tint: #ebe6fd; --line: #dcd8ee; font-family: Figtree, system-ui, sans-serif; color: var(--ink); display: grid; grid-template-columns: 104px minmax(0, 1fr); min-height: 100vh; }
+  .hz-side { padding: 26px 0 30px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .hz-brand { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 18px; } .hz-brand img { width: 46px; height: 46px; }
+  .hz-side nav a { width: 72px; min-height: 58px; margin-bottom: 4px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; font-size: .72rem; line-height: 1.1; text-align: center; color: #3b3565; padding: 8px 2px; }
+  .hz-side nav .hd-i { width: 24px; height: 24px; }
+  .hz-side nav a:hover { background: #e0dcf5; } .hz-side nav a.on { background: #ded6fb; color: var(--v); font-weight: 600; } .hz-side nav a.on::before { content: ""; position: absolute; left: -14px; top: 12px; bottom: 12px; width: 4px; border-radius: 4px; background: var(--v); }
+  .hz-panel { background: linear-gradient(#fff, #fbfaff 60%, #f3f1fc); margin: 14px 14px 14px 0; border-radius: 26px; position: relative; overflow: hidden; padding: 0 clamp(20px, 4.5vw, 76px) 0; display: flex; flex-direction: column; min-width: 0; }
+  .hz-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0 0; }
+  .hz-tabs { gap: 10px; min-width: 0; } .hz-tabs a { padding: 12px 14px; min-height: 44px; color: var(--soft); font-weight: 500; border-bottom: 3px solid transparent; } .hz-tabs a:hover { color: var(--v); } .hz-tabs a.on { color: var(--v); font-weight: 700; border-color: var(--v); }
+  .hz-admin { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 9px 15px; font-weight: 600; } .hz-admin:hover { border-color: var(--v); color: var(--v) !important; }
+  .hz-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 28px 48px; padding: 44px 0 34px; }
+  .hz-eye { letter-spacing: .24em; font-size: .86rem; font-weight: 500; text-transform: uppercase; color: var(--soft); }
+  .hz h1 { font: 700 clamp(2.2rem, 4.4vw, 3.9rem)/1.08 Newsreader, Georgia, serif; letter-spacing: -.025em; margin: 6px 0 8px; text-wrap: balance; } .hz h1.s, .hz h1.xs { font-size: clamp(1.8rem, 3.2vw, 2.8rem); }
+  .hz-sub { font-size: 1.25rem; color: var(--soft); }
+  .hz-state { border-left: 1px solid var(--line); padding-left: 34px; flex: none; }
+  .hz-state p { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; margin-bottom: 14px; } .hz-state p .hd-i { color: #c98500; width: 28px; height: 28px; }
+  .hz-state p span { font-size: .9rem; font-weight: 600; background: #d9f3e0; color: #13602c; border-radius: 99px; padding: 4px 13px; } .hz-state p span.off { background: #ebe9f3; color: #4c4770; }
+  .hz-stats { display: flex; } .hz-stats div { display: flex; flex-direction: column-reverse; text-align: center; padding: 0 20px; border-left: 1px solid var(--line); } .hz-stats div:first-child { border: 0; padding-left: 0; } .hz-stats dd { font-weight: 700; font-size: 1.75rem; line-height: 1.15; } .hz-stats dt { font-weight: 400; color: var(--soft); font-size: .95rem; }
+  .hz .hd-find { width: min(100%, 860px); margin: 0 auto 44px; display: flex; align-items: center; gap: 14px; padding: 12px 24px; border: 2px solid transparent; border-radius: 99px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #b9a4ff, #4a1fd6) border-box; box-shadow: 0 18px 36px -26px rgba(70,30,200,.7); font-size: 1.1rem; }
+  .hz .hd-find kbd { background: var(--tint); border-radius: 9px; padding: 6px 12px; } .hz .hd-find .hd-i { color: var(--soft); }
+  .hz .hd-find-list { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 50px -24px rgba(50,20,150,.5); } .hz .hd-find-list a:hover, .hz .hd-find-list a:focus { background: var(--tint); }
+  .hz-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 34px 56px; position: relative; z-index: 1; padding-bottom: 300px; max-width: 1060px; }
+  .hz h2 { display: flex; align-items: center; gap: 13px; font-size: 1.28rem; font-weight: 700; margin-bottom: 12px; } .hz h2 .hd-i { color: var(--v); width: 27px; height: 27px; }
+  .hz-acts { border-right: 1px solid var(--line); padding-right: 44px; }
+  .hz-acts li a { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 10px; margin: 0 -10px; border-radius: 12px; font-weight: 500; font-size: 1.04rem; } .hz-acts li a .hd-i { color: var(--v); } .hz-acts li a:hover { background: var(--tint); }
+  .hz-acts kbd { margin-left: auto; font: 600 .95rem Figtree, sans-serif; color: var(--ink); background: var(--tint); box-shadow: none; border-radius: 8px; min-width: 40px; text-align: center; padding: 5px 0; }
+  .hz-info > ul li { display: flex; gap: 14px; align-items: flex-start; padding: 6px 0; color: #474269; } .hz-info > ul .hd-i { margin-top: 2px; } .hz-info li.ok .hd-i { color: #16803c; }
+  .hz-info .go { display: inline-flex; align-items: center; gap: 10px; color: var(--v); font-weight: 600; min-height: 44px; } .hz-info .go:hover { text-decoration: underline; }
+  .hz-about { margin-top: 22px; color: #474269; max-width: 32em; } .hz-info h2 + .hz-meta { margin: 0 0 8px; }
+  .hz-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: #474269; } .hz-meta span { display: flex; align-items: center; gap: 9px; }
+  .hz-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 400px; object-fit: cover; object-position: right bottom; pointer-events: none; }
+  .hz-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding: 12px clamp(20px, 4.5vw, 76px); font-size: .92rem; } .hz-foot > * { background: rgba(255,255,255,.88); border-radius: 99px; padding: 7px 15px; } .hz .hd-credit { display: flex; align-items: center; gap: 8px; }
+  .hz-barlogo { display: none; }
+  @media (max-width: 1080px) { .hz-head { flex-direction: column; } .hz-state { border: 0; padding: 0; } }
+  @media (max-width: 760px) {
+    .hz { display: block; } .hz-side { display: none; } .hz-panel { margin: 0; border-radius: 0; min-height: 100vh; }
+    .hz-top { flex-wrap: wrap; gap: 4px 12px; padding-top: 12px; } .hz-barlogo { display: flex; align-items: center; gap: 9px; font-weight: 700; } .hz-barlogo img { width: 34px; height: 34px; } .hz-tabs { order: 3; flex: 0 0 100%; margin: 0 -6px; }
+    .hz-head { padding: 28px 0 26px; gap: 24px; } .hz-state, .hz-stats { width: 100%; } .hz-stats div { flex: 1; padding: 0 4px; } .hz-stats div:first-child { padding: 0 4px 0 0; }
+    .hz .hd-find { margin-bottom: 30px; padding: 8px 20px; font-size: 1rem; }
+    .hz-cols { grid-template-columns: minmax(0, 1fr); padding-bottom: 250px; } .hz-acts { border: 0; padding: 0; } .hz-art { height: 270px; }
+  }
+{% endblock %}
+{% block design %}
+<div class="hz">
+  <aside class="hz-side">
+    <a class="hz-brand" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+    <nav aria-label="{% trans 'Shortcuts' %}">
+      <a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% include "home/_icon.html" with name="home" %}{% trans "Home" %}</a>
+      {% for l in home.quick|slice:":6" %}<a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}</a>{% endfor %}
+    </nav>
+  </aside>
+  <div class="hz-panel">
+    {% include "tournaments/demo_banner.html" %}
+    <header class="hz-top">
+      <a class="hz-barlogo" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+      <nav class="hz-tabs hd-scroll" aria-label="{% trans 'Tournament pages' %}"><a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% trans "Home" %}</a>{% for l in home.main_links %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</nav>
+      {% if user.is_authenticated %}<a class="hz-admin" href="{% tournamenturl 'tournament-admin-home' %}">{% include "home/_icon.html" with name="gear" %}{% trans "Manage" %}</a>{% endif %}
+    </header>
+    <div class="hz-head" id="hd-main" tabindex="-1">
+      <div>
+        {% if greet_name %}
+          <p class="hz-eye">{{ tournament.short_name|default:"" }}</p>
+          <h1 class="{{ home.size }}"><span data-hd-greet data-am="{% trans 'Good morning' %}" data-pm="{% trans 'Good afternoon' %}" data-eve="{% trans 'Good evening' %}" data-night="{% trans 'Good evening' %}">{% trans "Welcome" %}</span>, {{ greet_name }}</h1>
+          <p class="hz-sub">{{ tournament.name }}</p>
+        {% else %}
+          <p class="hz-eye" data-hd-greet data-am="{% trans 'Good morning' %}" data-pm="{% trans 'Good afternoon' %}" data-eve="{% trans 'Good evening' %}" data-night="{% trans 'Good evening' %}">{% trans "Welcome" %}</p>
+          <h1 class="{{ home.size }}">{{ tournament.name }}</h1>
+          <p class="hz-sub">{% if content_block.format_description %}{{ content_block.format_description }}{% elif tournament.short_name != tournament.name %}{{ tournament.short_name }}{% endif %}</p>
+        {% endif %}
+      </div>
+      <div class="hz-state">
+        <p>{% include "home/_icon.html" with name="trophy" %}{% trans "Tournament" %}{% if home.total and not home.left %}<span class="off">{% trans "Finished" %}</span>{% elif home.done or home.next.url %}<span>{% trans "Active" %}</span>{% else %}<span class="off">{% trans "Getting ready" %}</span>{% endif %}</p>
+        <dl class="hz-stats">{% for s in home.stats %}<div><dt>{{ s.label }}</dt><dd>{{ s.n }}</dd></div>{% endfor %}</dl>
+      </div>
+    </div>
+    {% include "home/_find.html" with key="Ctrl K" %}
+    <div class="hz-cols">
+      <section class="hz-acts">
+        <h2>{% include "home/_icon.html" with name="bolt" %}{% trans "Quick actions" %}</h2>
+        {% if home.links %}<ul>{% for l in home.quick %}<li><a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}{% if l.shortcut %}<kbd class="hd-key" aria-hidden="true">{{ l.shortcut }}</kbd>{% endif %}</a></li>{% endfor %}</ul>
+        {% else %}<p>{% trans "Draws, results and motions will appear here as they are released." %}</p>{% endif %}
+      </section>
+      <section class="hz-info">
+        <h2>{% include "home/_icon.html" with name="info" %}{% trans "Tournament info" %}</h2>
+        <ul>
+          <li{% if home.next.url %} class="ok"{% endif %}>{% if home.next.url %}{% include "home/_icon.html" with name="check" %}{% else %}{% include "home/_icon.html" with name="clock" %}{% endif %}<span>{{ home.next.title }}: {{ home.next.note|lower }}</span></li>
+          <li{% if home.done %} class="ok"{% endif %}>{% include "home/_icon.html" with name="rounds" %}<span>{% blocktrans trimmed with done=home.done total=home.total %}{{ done }} of {{ total }} rounds completed{% endblocktrans %}</span></li>
+        </ul>
+        {% if home.next.url %}<a class="go" href="{{ home.next.url }}">{% blocktrans trimmed with page=home.next.title %}Open {{ page }}{% endblocktrans %}{% include "home/_icon.html" with name="arrow" %}</a>{% endif %}
+        <div class="hz-about hd-text"><p class="hz-meta">{% include "home/_meta.html" %}</p>{% include "home/_about.html" %}{% if pref.tournament_staff %}<p></p>{{ pref.tournament_staff|safe }}{% endif %}</div>
+      </section>
+    </div>
+    <img class="hz-art" src="{% static 'home/horizon.svg' %}" alt="">
+    <footer class="hz-foot">{% include "home/_credit.html" %}</footer>
+  </div>
+</div>
+{% endblock %}

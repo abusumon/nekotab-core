@@ -1,0 +1,21 @@
+{% extends "home/base_home.html" %}
+{% load i18n static debate_tags %}{% comment %}
+  A page made in Emet's design studio. `custom` is already cleaned and filled in (portal/designs.py);
+  its styles only reach inside .cd, so the bar below always stays readable.
+{% endcomment %}
+{% block fonts %}{% if custom.fonts %}<link href="{{ custom.fonts }}" rel="stylesheet">{% endif %}{% endblock %}
+{% block design-css %}
+  .cd { position: relative; overflow: hidden; isolation: isolate; min-height: calc(100vh - 56px); }
+  .cd-bar { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding: 14px 18px; background: #fff; color: #18181b; border-top: 1px solid #d4d4d8; font: 15px/1.4 system-ui, sans-serif; }
+  .cd-bar .hd-credit { display: flex; align-items: center; gap: 8px; margin-right: auto; } .cd-bar a { min-height: 32px; display: inline-flex; align-items: center; } .cd-bar a:not(.hd-credit) { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  {{ custom.css }}
+{% endblock %}
+{% block design %}
+{% include "tournaments/demo_banner.html" %}
+<div class="cd" id="hd-main" tabindex="-1">{{ custom.html }}</div>
+<div class="cd-bar">
+  {% include "home/_credit.html" %}
+  {% if custom.show_links %}{% for l in home.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% endif %}
+  {% if user.is_authenticated %}<a href="{% tournamenturl 'tournament-admin-home' %}">{% trans "Manage" %}</a>{% endif %}
+</div>
+{% endblock %}

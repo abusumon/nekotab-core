@@ -1,0 +1,1 @@
+{% load content_tags %}{% if pref.welcome_message %}{{ pref.welcome_message|safe }}{% endif %}{% if content_block.about_text %}<p>{{ content_block.about_text|linebreaksbr }}</p>{% endif %}{% tournament_context_text tournament content_block %}

@@ -1,0 +1,7 @@
+{% load i18n %}<form class="hd-find" role="search" data-none="{% trans 'Nothing here by that name' %}">
+  {% include "home/_icon.html" with name="search" %}
+  <label class="hd-sr" for="hd-find-input">{% trans "Find a page in this tournament" %}</label>
+  <input id="hd-find-input" type="search" autocomplete="off" placeholder="{% trans 'Find draws, results, motions…' %}">
+  <kbd>{{ key|default:"/" }}</kbd>
+  <ul class="hd-find-list" hidden></ul>
+</form>

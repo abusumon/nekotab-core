@@ -1,0 +1,138 @@
+{% extends "home/base_home.html" %}
+{% load i18n static debate_tags %}
+{% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,500&display=swap" rel="stylesheet">{% endblock %}
+{% block design-css %}
+  body.hd-editorial { background: #f8f3ec; }
+  .ed { --ink: #201f1d; --soft: #625d55; --line: #d9d1c5; --or: #ff8a0f; --orink: #a85100; --card: #fdfaf5;
+        font-family: "Source Serif 4", Georgia, serif; color: var(--ink); min-height: 100vh; overflow: hidden; }
+  .ed-wrap { max-width: 1340px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 56px) 40px; position: relative; }
+  .ed-deco { position: absolute; pointer-events: none; }
+  .ed-deco.a { left: -140px; bottom: -190px; width: 330px; height: 330px; border-radius: 50%; background: var(--or); }
+  .ed-deco.b { right: -120px; bottom: -120px; width: 420px; color: #c9beb0; }
+  .ed-deco.c { left: -190px; top: -190px; width: 380px; color: #ddd3c6; }
+  .ed-top { display: flex; align-items: center; gap: clamp(20px, 5vw, 80px); padding: 22px 0 0; }
+  .ed-brand { display: flex; align-items: center; gap: 10px; font: 700 1.35rem/1 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; padding-bottom: 10px; }
+  .ed-brand img { width: 40px; height: 40px; }
+  .ed-nav { flex: 1; gap: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .ed-nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; margin-bottom: 8px; border-radius: 10px; font-size: 1.06rem; position: relative; }
+  .ed-nav a:hover { background: #f1e8db; }
+  .ed-nav a.on { background: #ffdcae; }
+  .ed-nav a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 3px; background: var(--or); }
+  .ed-admin { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .ed-hero { display: grid; grid-template-columns: minmax(300px, 6fr) minmax(0, 11fr); gap: 34px clamp(28px, 4vw, 64px); padding: 46px 0 34px; align-items: start; }
+  .ed-eye { text-transform: uppercase; letter-spacing: .3em; font-size: .88rem; color: var(--soft); margin-bottom: 14px !important; }
+  .ed h1 { font-weight: 700; letter-spacing: -.035em; line-height: .93; font-size: clamp(3rem, 6vw, 5.8rem); text-wrap: balance; }
+  .ed h1.m { font-size: clamp(2.6rem, 4.4vw, 4.2rem); line-height: .97; } .ed h1.s { font-size: clamp(2.1rem, 3.6vw, 3.4rem); line-height: 1.02; letter-spacing: -.025em; }
+  .ed h1.xs { font-size: clamp(1.7rem, 2.6vw, 2.5rem); line-height: 1.08; letter-spacing: -.02em; }
+  .ed h1 em { display: block; font-style: italic; font-weight: 500; color: #f57c00; letter-spacing: -.03em; line-height: 1.05; }
+  .ed-rule { width: 44px; height: 2px; background: var(--ink); margin: 26px 0 20px; }
+  .ed-lead { font-size: 1.16rem; max-width: 26em; color: #3c3934; }
+  .ed-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; color: var(--soft); } .ed-meta span { display: flex; align-items: center; gap: 7px; }
+  .ed-right { position: relative; min-width: 0; }
+  .ed-art { position: absolute; right: -24px; top: -62px; width: min(27%, 290px); height: auto; }
+  .ed-upper { width: calc(100% - min(27%, 290px)); padding-right: 12px; min-height: 258px; }
+  .ed .hd-find { display: flex; align-items: center; gap: 14px; background: #fffdf9; border: 1.5px solid #b9b0a3; border-radius: 99px; padding: 8px 22px; box-shadow: 0 12px 24px -18px rgba(60,40,10,.5); }
+  .ed .hd-find:focus-within { border-color: var(--or); }
+  .ed .hd-find kbd { background: #efe8dd; border-radius: 8px; padding: 4px 11px; }
+  .ed .hd-find-list { background: #fffdf9; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 40px -18px rgba(60,40,10,.45); }
+  .ed .hd-find-list a:hover, .ed .hd-find-list a:focus { background: #ffe9cd; }
+  .ed-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 38px !important; }
+  .ed-stats div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding-left: clamp(10px, 1.6vw, 24px); border-left: 1px solid var(--line); }
+  .ed-stats div:first-child { border: 0; padding-left: 4px; }
+  .ed-stats .hd-i { width: 30px; height: 30px; }
+  .ed-stats dd { order: 1; font-weight: 700; font-size: 2.2rem; line-height: 1; } .ed-stats .hd-i { order: 0; } .ed-stats dt { order: 2; flex-basis: 100%; font-weight: 400; color: var(--soft); padding-left: 42px; }
+  .ed-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; position: relative; }
+  .ed-prog { background: #262523; color: #f8f3ec; border-radius: 22px; padding: 24px 26px; display: grid; grid-template-columns: auto 1fr; gap: 10px 26px; align-items: center; position: relative; overflow: hidden; }
+  .ed-prog h2 { grid-column: 1 / -1; font-size: 1.25rem; font-weight: 600; }
+  .ed-prog svg.lines { position: absolute; right: -60px; bottom: -70px; width: 300px; color: #57534d; }
+  .ed-ring { width: 128px; height: 128px; position: relative; } .ed-ring svg { width: 100%; transform: rotate(-90deg); }
+  .ed-ring p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: .88rem; line-height: 1.25; } .ed-ring b { display: block; font-size: 1.45rem; }
+  .ed-prog li { display: flex; align-items: center; gap: 10px; padding: 3px 0; position: relative; } .ed-prog li i { width: 11px; height: 11px; border-radius: 50%; }
+  .ed-next { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; min-height: 190px; }
+  .ed-next small { font-size: .98rem; letter-spacing: .12em; color: #3c3934; font-weight: 600; }
+  .ed-next h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; margin: 10px 60px 4px 0; display: flex; gap: 12px; align-items: center; }
+  .ed-next p { color: var(--soft); }
+  .ed-next .go { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(60,40,10,.14); }
+  a.ed-next:hover { border-color: var(--or); } a.ed-next:hover .go { background: var(--or); }
+  .ed-next svg.hill { position: absolute; right: 0; bottom: 0; width: 62%; color: #d8cfc2; z-index: 0; } .ed-next > :not(svg.hill) { z-index: 1; }
+  .ed-low { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px clamp(28px, 4vw, 64px); align-items: start; position: relative; }
+  .ed-low h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: 14px; }
+  .ed-quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; }
+  .ed-quick a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; min-height: 116px; padding: 14px 8px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 22px -16px rgba(60,40,10,.5); line-height: 1.2; border: 1px solid transparent; }
+  .ed-quick a .hd-i { width: 32px; height: 32px; }
+  .ed-quick a:hover { border-color: var(--or); transform: translateY(-2px); } .ed-quick li:first-child a { background: #ffeed8; } .ed-quick li:first-child .hd-i { color: #e46f00; }
+  .ed-info { background: rgba(253,250,245,.9); border: 1px solid var(--line); border-left: 3px solid var(--or); border-radius: 4px 18px 18px 4px; padding: 22px 26px; font-size: 1.06rem; }
+  .ed-empty { color: var(--soft); }
+  .ed-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); position: relative; font-size: .95rem; background: linear-gradient(90deg, rgba(248,243,236,.92), rgba(248,243,236,.6)); }
+  .ed .hd-credit { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 1100px) { .ed-cards { grid-template-columns: 1fr; } .ed-art { top: -30px; } }
+  @media (max-width: 860px) {
+    .ed-top { flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; justify-content: space-between; } .ed-nav { order: 3; flex: 0 0 100%; }
+    .ed-brand img { width: 34px; height: 34px; }
+    .ed-hero { grid-template-columns: minmax(0, 1fr); padding-top: 30px; gap: 28px; } .ed h1 { font-size: clamp(3rem, 16vw, 5.4rem); } .ed h1.m { font-size: clamp(2.5rem, 12vw, 4.2rem); } .ed h1.s { font-size: clamp(2.1rem, 9.4vw, 3.4rem); } .ed h1.xs { font-size: clamp(1.7rem, 7.6vw, 2.6rem); }
+    .ed-art { display: none; } .ed-upper { width: 100%; padding: 0; min-height: 0; margin-bottom: 26px; }
+    .ed-stats { grid-template-columns: repeat(2, 1fr); gap: 20px 0; margin-top: 26px !important; } .ed-stats div:nth-child(odd) { border: 0; padding-left: 4px; }
+    .ed-low { grid-template-columns: minmax(0, 1fr); } .ed-deco { opacity: .5; } .ed-deco.a { display: none; }
+  }
+  @media (max-width: 420px) { .ed-prog { padding: 20px; gap: 10px 18px; } .ed-ring { width: 108px; height: 108px; } .ed-quick { grid-template-columns: 1fr 1fr; } }
+{% endblock %}
+{% block design %}
+<div class="ed">
+  <svg class="ed-deco c" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="200" cy="200" r="120"/><circle cx="192" cy="206" r="145"/><circle cx="204" cy="196" r="172"/><circle cx="198" cy="202" r="196"/></svg>
+  <svg class="ed-deco b" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="220" cy="220" r="110"/><circle cx="212" cy="226" r="138"/><circle cx="224" cy="214" r="166"/><circle cx="216" cy="222" r="194"/></svg>
+  <span class="ed-deco a"></span>
+  <div class="ed-wrap">
+    {% include "tournaments/demo_banner.html" %}
+    <header class="ed-top">
+      <a class="ed-brand" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+      <nav class="ed-nav hd-scroll" aria-label="{% trans 'Tournament pages' %}">
+        <a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% include "home/_icon.html" with name="home" %}{% trans "Home" %}</a>
+        {% for l in home.main_links %}<a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}</a>{% endfor %}
+      </nav>
+      {% if user.is_authenticated %}<a class="ed-admin" href="{% tournamenturl 'tournament-admin-home' %}">{% include "home/_icon.html" with name="gear" %}{% trans "Manage" %}</a>{% endif %}
+    </header>
+    <div id="hd-main" class="ed-hero" tabindex="-1">
+      <div>
+        {% if tournament.short_name and tournament.short_name != tournament.name %}<p class="ed-eye">{{ tournament.short_name }}</p>{% endif %}
+        <h1 class="{{ home.size }}">{{ home.title }}{% if home.accent %} <em>{{ home.accent }}</em>{% endif %}</h1>
+        <div class="ed-rule"></div>
+        <p class="ed-lead">{% if content_block.format_description %}{{ content_block.format_description }}{% else %}{% trans "A competitive debate tournament on NekoTab." %}{% endif %}</p>
+        <p class="ed-meta">{% include "home/_meta.html" %}</p>
+      </div>
+      <div class="ed-right">
+        <img class="ed-art" src="{% static 'home/podium.svg' %}" alt="" width="290" height="330">
+        <div class="ed-upper">
+          {% include "home/_find.html" %}
+          <dl class="ed-stats">{% for s in home.stats %}<div>{% include "home/_icon.html" with name=s.icon %}<dt>{{ s.label }}</dt><dd>{{ s.n }}</dd></div>{% endfor %}</dl>
+        </div>
+        <div class="ed-cards">
+          <section class="ed-prog">
+            <svg class="lines" viewBox="0 0 400 300" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 250C90 130 160 260 240 150S360 60 400 90M0 270C90 150 160 280 240 170S360 80 400 110M0 290C90 170 160 300 240 190S360 100 400 130M60 300C120 210 180 310 250 215S360 130 400 150"/></svg>
+            <h2>{% trans "Tournament progress" %}</h2>
+            <div class="ed-ring">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#6b6761" stroke-width="8"/>{% if home.done %}<circle cx="50" cy="50" r="44" fill="none" stroke="#ff8a0f" stroke-width="8" pathLength="100" stroke-dasharray="{{ home.percent }} 100"/>{% endif %}</svg>
+              <p><b>{{ home.done }} / {{ home.total }}</b>{% trans "rounds" %}</p>
+            </div>
+            <ul><li><i style="background:#ff8a0f"></i>{% blocktrans trimmed with n=home.done %}{{ n }} completed{% endblocktrans %}</li><li><i style="background:#8d8881"></i>{% blocktrans trimmed with n=home.left %}{{ n }} remaining{% endblocktrans %}</li></ul>
+          </section>
+          {% if home.next.url %}<a class="ed-next" href="{{ home.next.url }}">{% else %}<div class="ed-next">{% endif %}
+            <svg class="hill" viewBox="0 0 300 110" fill="currentColor" aria-hidden="true"><path d="M0 110 60 78l34 12 58-42 30 18 50-40 68 52v32z" opacity=".55"/><path d="m70 110 70-30 40 14 62-38 58 30v24z"/></svg>
+            <small>{% trans "Next up" %}</small>
+            <h2>{% include "home/_icon.html" with name="calendar" %}<span>{{ home.next.title }}</span></h2>
+            <p>{{ home.next.note }}</p>
+            {% if home.next.url %}<span class="go">{% include "home/_icon.html" with name="arrow" %}</span></a>{% else %}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="ed-low">
+      <section>
+        <h2>{% trans "Quick access" %}</h2>
+        {% if home.links %}<ul class="ed-quick">{% for l in home.quick %}<li><a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}</a></li>{% endfor %}</ul>
+        {% else %}<p class="ed-empty">{% trans "Draws, results and motions will appear here as they are released." %}</p>{% endif %}
+      </section>
+      <section class="ed-info"><h2>{% trans "Tournament information" %}</h2><div class="hd-text">{% include "home/_about.html" %}</div></section>
+    </div>
+    <footer class="ed-foot">{% include "home/_credit.html" %}{% if pref.tournament_staff %}<div class="hd-text">{{ pref.tournament_staff|safe }}</div>{% endif %}</footer>
+  </div>
+</div>
+{% endblock %}

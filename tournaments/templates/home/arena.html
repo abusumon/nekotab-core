@@ -1,0 +1,67 @@
+{% extends "home/base_home.html" %}
+{% load i18n static debate_tags %}
+{% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">{% endblock %}
+{% block design-css %}
+  body.hd-arena { background: #07102b; }
+  .ar { --y: #ffd21f; --bg: #07102b; --p: #101e4b; --p2: #182a63; --ln: #2c4080; --soft: #b4c0e4; font-family: Barlow, system-ui, sans-serif; color: #fff; min-height: 100vh;
+        background: radial-gradient(90% 60% at 78% 0, #1d3790 0, transparent 70%), repeating-linear-gradient(115deg, rgba(255,255,255,.022) 0 2px, transparent 2px 22px), var(--bg); }
+  .ar-wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 3.6vw, 48px) 30px; }
+  .ar-c { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .ar-top { display: flex; align-items: stretch; gap: 22px; min-height: 64px; border-bottom: 2px solid var(--ln); }
+  .ar-brand { display: flex; align-items: center; gap: 11px; background: var(--y); color: #07102b !important; padding: 0 34px 0 20px; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); font: 700 1.4rem "Barlow Condensed", sans-serif; margin-left: -8px; } .ar-brand img { width: 36px; height: 36px; }
+  .ar-nav { flex: 1; min-width: 0; gap: 4px; } .ar-nav a { display: flex; align-items: center; padding: 0 16px; font: 600 1.18rem "Barlow Condensed", sans-serif; color: var(--soft); min-height: 48px; border-bottom: 4px solid transparent; margin-bottom: -2px; } .ar-nav a:hover { color: #fff; } .ar-nav a.on { color: #fff; border-color: var(--y); }
+  .ar-admin { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--soft) !important; } .ar-admin:hover { color: #fff !important; }
+  .ar-hero { display: grid; grid-template-columns: minmax(0, 8fr) minmax(280px, 4fr); gap: 28px 48px; align-items: end; padding: clamp(28px, 4.4vw, 58px) 0 30px; }
+  .ar-tag { display: inline-block; background: #e3273b; font: 700 1.05rem "Barlow Condensed", sans-serif; padding: 3px 22px 3px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); margin-bottom: 12px !important; } .ar-tag.q { background: var(--p2); }
+  .ar h1 { font: italic 800 clamp(3.4rem, 9.4vw, 8.4rem)/.84 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: -.015em; text-wrap: balance; } .ar h1.m { font-size: clamp(3rem, 7.2vw, 6.4rem); } .ar h1.s { font-size: clamp(2.5rem, 5.4vw, 4.8rem); line-height: .9; } .ar h1.xs { font-size: clamp(2rem, 4vw, 3.5rem); line-height: .94; }
+  .ar h1 em { color: var(--y); font-style: inherit; display: block; }
+  .ar-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px !important; color: var(--soft); } .ar-meta span { display: flex; align-items: center; gap: 8px; }
+  .ar-next { display: block; background: var(--y); color: #07102b !important; padding: 18px 24px 20px; position: relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); } .ar-next.w { background: var(--p2); color: #fff !important; }
+  .ar-next small { font: 700 1.05rem "Barlow Condensed", sans-serif; } .ar-next b { display: block; font: 700 2.3rem/1 "Barlow Condensed", sans-serif; margin: 4px 0 6px; } .ar-next span { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; } .ar-next .hd-i { width: 28px; height: 28px; } a.ar-next:hover { background: #ffe06a; }
+  .ar-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; background: var(--ln); border: 3px solid var(--ln); }
+  .ar-board div { background: #040918; padding: 14px 20px 12px; display: flex; flex-direction: column-reverse; } .ar-board dd { font: 700 clamp(3.6rem, 8vw, 7.4rem)/.86 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; } .ar-board div:nth-child(3) dd { color: var(--y); } .ar-board dt { font: 600 1.2rem "Barlow Condensed", sans-serif; color: var(--soft); margin-top: 8px; }
+  .ar h2 { font: 700 1.5rem "Barlow Condensed", sans-serif; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin: 34px 0 12px; } .ar h2 small { font: 500 1rem Barlow, sans-serif; color: var(--soft); }
+  .ar-track { gap: 5px; padding-bottom: 4px !important; } .ar-track li { flex: 1 0 74px; background: var(--p); border-top: 5px solid var(--ln); padding: 12px 8px 10px; text-align: center; font: 700 1.5rem/1 "Barlow Condensed", sans-serif; color: var(--soft); } .ar-track li span { display: block; font: 500 .82rem Barlow, sans-serif; margin-top: 7px; }
+  .ar-track li.d { border-color: #37d08a; color: #fff; } .ar-track li.c { background: var(--y); border-color: #fff; color: #07102b; } .ar-track li.e:not(.c) { background: #2a1b52; }
+  .ar-low { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 44px; }
+  .ar-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 5px; } .ar-links a { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 16px; background: var(--p); font: 600 1.28rem/1.1 "Barlow Condensed", sans-serif; border-left: 5px solid transparent; } .ar-links .hd-i { color: var(--y); } .ar-links a:hover { background: var(--p2); border-color: var(--y); }
+  .ar .hd-find { display: flex; align-items: center; gap: 12px; background: #040918; border: 2px solid var(--ln); padding: 4px 16px; margin-bottom: 8px; } .ar .hd-find:focus-within { border-color: var(--y); } .ar .hd-find kbd { border: 1px solid var(--ln); padding: 2px 9px; } .ar .hd-find-list { background: #0c1839; border: 2px solid var(--ln); } .ar .hd-find-list a:hover, .ar .hd-find-list a:focus { background: var(--y); color: #07102b; border-radius: 0; }
+  .ar-text { color: #dbe2f7; border-left: 5px solid var(--ln); padding-left: 20px; max-width: 60ch; }
+  .ar-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; margin-top: 40px; padding-top: 16px; border-top: 2px solid var(--ln); color: var(--soft); font-size: .94rem; } .ar .hd-credit { display: flex; align-items: center; gap: 9px; }
+  @media (max-width: 860px) {
+    .ar-top { flex-wrap: wrap; gap: 0 14px; justify-content: space-between; border: 0; } .ar-brand { min-height: 54px; } .ar-nav { order: 3; flex: 0 0 100%; border-bottom: 2px solid var(--ln); }
+    .ar-hero, .ar-low { grid-template-columns: minmax(0, 1fr); } .ar h1 { font-size: clamp(3.4rem, 19vw, 7rem); } .ar h1.m { font-size: clamp(2.9rem, 14.5vw, 6rem); } .ar h1.s { font-size: clamp(2.4rem, 11.5vw, 4.6rem); } .ar h1.xs { font-size: clamp(2rem, 9vw, 3.4rem); }
+    .ar-board { grid-template-columns: 1fr 1fr; } .ar-board dd { font-size: 4.6rem; }
+  }
+  @media (max-width: 480px) { .ar-links { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block design %}
+<div class="ar"><div class="ar-wrap">
+  {% include "tournaments/demo_banner.html" %}
+  <header class="ar-top">
+    <a class="ar-brand" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+    <nav class="ar-nav hd-scroll" aria-label="{% trans 'Tournament pages' %}"><a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% trans "Home" %}</a>{% for l in home.main_links %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</nav>
+    {% if user.is_authenticated %}<a class="ar-admin" href="{% tournamenturl 'tournament-admin-home' %}">{% include "home/_icon.html" with name="gear" %}{% trans "Manage" %}</a>{% endif %}
+  </header>
+  <div class="ar-hero" id="hd-main" tabindex="-1">
+    <div>
+      {% if home.total and not home.left %}<p class="ar-tag q">{% trans "Full time" %}</p>{% elif home.done or home.next.url %}<p class="ar-tag">{% trans "In play" %}</p>{% else %}<p class="ar-tag q">{% trans "Coming up" %}</p>{% endif %}
+      <h1 class="{{ home.size }}">{{ home.title }}{% if home.accent %} <em>{{ home.accent }}</em>{% endif %}</h1>
+      <p class="ar-meta">{% include "home/_meta.html" %}</p>
+    </div>
+    {% if home.next.url %}<a class="ar-next" href="{{ home.next.url }}">{% else %}<div class="ar-next w">{% endif %}<small>{% trans "Up next" %}</small><b>{{ home.next.title }}</b><span>{{ home.next.note }}{% if home.next.url %}{% include "home/_icon.html" with name="arrow" %}{% endif %}</span>{% if home.next.url %}</a>{% else %}</div>{% endif %}
+  </div>
+  <dl class="ar-board">{% for s in home.stats %}<div><dt>{{ s.label }}</dt><dd>{{ s.n }}</dd></div>{% endfor %}</dl>
+  {% if home.rounds %}
+  <h2>{% trans "Round tracker" %}<small>{% blocktrans trimmed with done=home.done total=home.total %}{{ done }} of {{ total }} played{% endblocktrans %}</small></h2>
+  <ol class="ar-track hd-scroll">{% for r in home.rounds %}<li class="{% if r.done %}d{% elif r.current %}c{% endif %}{% if r.elim %} e{% endif %}"{% if r.current %} aria-current="step"{% endif %} title="{{ r.name }}">{{ r.abbr }}<span>{% if r.done %}{% trans "Done" %}{% elif r.current %}{% trans "Now" %}{% elif r.elim %}{% trans "Break" %}{% else %}{% trans "To play" %}{% endif %}</span></li>{% endfor %}</ol>
+  {% endif %}
+  <div class="ar-low">
+    <section><h2>{% trans "Go to" %}</h2>{% include "home/_find.html" %}
+      {% if home.links %}<ul class="ar-links">{% for l in home.links %}<li><a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}</a></li>{% endfor %}</ul>{% else %}<p>{% trans "Draws, results and motions will appear here as they are released." %}</p>{% endif %}
+    </section>
+    <section><h2>{% trans "About" %}</h2><div class="ar-text hd-text">{% include "home/_about.html" %}{% if pref.tournament_staff %}{{ pref.tournament_staff|safe }}{% endif %}</div></section>
+  </div>
+  <footer class="ar-foot">{% include "home/_credit.html" %}</footer>
+</div></div>
+{% endblock %}

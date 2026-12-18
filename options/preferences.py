@@ -1131,6 +1131,25 @@ class PublicSideAllocations(BooleanPreference):
 
 
 @tournament_preferences_registry.register
+class HomeDesign(ChoicePreference):
+    help_text = _("How this tournament's public home page looks. \"Designed with Emet\" shows the page you published in Emet's "
+                  "design studio; until there is one, the standard page is shown.")
+    verbose_name = _("Home page design")
+    section = public_features
+    name = 'home_design'
+    choices = (
+        ('standard', _("Standard")),
+        ('editorial', _("Editorial")),
+        ('horizon', _("Horizon")),
+        ('arena', _("Arena")),
+        ('swiss', _("Swiss")),
+        ('chamber', _("Chamber")),
+        ('custom', _("Designed with Emet")),
+    )
+    default = 'standard'
+
+
+@tournament_preferences_registry.register
 class PublicDraw(ChoicePreference):
     help_text = _("Enables the public page showing released draws")
     verbose_name = _("Enable public view of draw")

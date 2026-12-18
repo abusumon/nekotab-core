@@ -1,0 +1,52 @@
+{% extends "home/base_home.html" %}
+{% load i18n static debate_tags %}
+{% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,800&display=swap" rel="stylesheet">{% endblock %}
+{% block design-css %}
+  body.hd-swiss { background: #fff; }
+  .sw { --r: #e30613; font-family: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #000; min-height: 100vh; padding: 0 clamp(16px, 3vw, 44px) 28px; }
+  .sw-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; }
+  .sw-top { align-items: center; padding: 14px 0; } .sw-brand { grid-column: 1 / 4; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.1rem; } .sw-brand img { width: 34px; height: 34px; }
+  .sw-nav { grid-column: 4 / 11; gap: 24px; } .sw-nav a { min-height: 44px; display: flex; align-items: center; font-weight: 500; } .sw-nav a:hover { color: var(--r); } .sw-nav a.on { color: var(--r); } .sw-admin { grid-column: 11 / 13; justify-self: end; min-height: 44px; display: flex; align-items: center; font-weight: 500; text-decoration: underline !important; text-underline-offset: 4px; }
+  .sw-hero { border-top: 10px solid #000; padding: 16px 0 clamp(30px, 6vw, 84px); position: relative; }
+  .sw-hero p.k { grid-column: 1 / 4; font-weight: 500; line-height: 1.35; } .sw-hero p.k span { display: flex; align-items: center; gap: 8px; } .sw-hero p.k span:first-of-type { margin-top: 10px; }
+  .sw h1 { grid-column: 4 / 13; font-weight: 800; font-size: clamp(3.4rem, 11.4vw, 11rem); line-height: .84; letter-spacing: -.055em; margin-left: -.05em; } .sw h1.m { font-size: clamp(2.9rem, 8.6vw, 8.2rem); } .sw h1.s { font-size: clamp(2.3rem, 6vw, 5.6rem); line-height: .92; letter-spacing: -.045em; } .sw h1.xs { font-size: clamp(1.9rem, 4.2vw, 4rem); line-height: .98; letter-spacing: -.035em; }
+  .sw h1 em { font-style: normal; color: var(--r); display: block; }
+  .sw-band { border-top: 2px solid #000; padding: 12px 0 34px; } .sw-band > h2 { grid-column: 1 / 4; font-size: 1.1rem; font-weight: 600; } .sw-band > .b { grid-column: 4 / 13; min-width: 0; }
+  .sw-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .sw-nums div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .sw-nums dd { font-weight: 800; font-size: clamp(3rem, 7vw, 6.4rem); line-height: .86; letter-spacing: -.05em; font-variant-numeric: tabular-nums; } .sw-nums dt { font-weight: 500; margin-top: 10px; }
+  .sw-nums dd.w4 { font-size: clamp(2.2rem, 5vw, 4.6rem); }
+  .sw-now { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 20px; background: var(--r); color: #fff !important; padding: 20px 24px; } .sw-now.q { background: #f0f0f0; color: #000 !important; } .sw-now b { font-weight: 800; font-size: clamp(1.7rem, 3.6vw, 3.2rem); letter-spacing: -.035em; line-height: 1; } .sw-now p { grid-column: 1; font-weight: 500; } .sw-now .hd-i { grid-column: 2; grid-row: 1 / 3; width: 48px; height: 48px; } a.sw-now:hover { background: #000; }
+  .sw-rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(34px, 1fr); gap: 4px; margin-top: 22px !important; overflow-x: auto; scrollbar-width: none; } .sw-rounds li { border-top: 14px solid #d6d6d6; padding-top: 6px; font-size: .92rem; font-weight: 500; white-space: nowrap; } .sw-rounds li.d { border-color: #000; } .sw-rounds li.c { border-color: var(--r); color: var(--r); font-weight: 600; }
+  .sw-list a { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: 20px; align-items: center; min-height: 58px; border-bottom: 1px solid #000; font-weight: 600; font-size: clamp(1.2rem, 2vw, 1.65rem); letter-spacing: -.02em; line-height: 1.1; padding: 6px 0; } .sw-list li:first-child a { border-top: 0; padding-top: 0; min-height: 48px; } .sw-list a span { grid-column: 1 / 9; } .sw-list a .hd-i { justify-self: end; grid-column: 9; } .sw-list a:hover { color: var(--r); }
+  .sw .hd-find { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #000; margin-bottom: 18px; } .sw .hd-find:focus-within { border-color: var(--r); } .sw .hd-find kbd { border: 1px solid #000; padding: 1px 8px; } .sw .hd-find-list { background: #fff; border: 2px solid #000; top: 100%; padding: 0 !important; } .sw .hd-find-list a { border-radius: 0; } .sw .hd-find-list a:hover, .sw .hd-find-list a:focus { background: #000; color: #fff; }
+  .sw-text { columns: 2; column-gap: 40px; max-width: 880px; } .sw-foot { border-top: 2px solid #000; padding-top: 14px; display: flex; } .sw .hd-credit { display: flex; align-items: center; gap: 9px; font-weight: 500; }
+  @media (max-width: 860px) {
+    .sw-row { display: block; } .sw-top { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 10px 0 0; } .sw-nav { flex: 0 0 100%; order: 3; gap: 20px; }
+    .sw-hero { border-top-width: 8px; padding-bottom: 30px; } .sw-hero p.k { margin-bottom: 22px; } .sw h1 { font-size: clamp(3rem, 18vw, 8rem); } .sw h1.m { font-size: clamp(2.5rem, 13.4vw, 6rem); } .sw h1.s { font-size: clamp(2rem, 10.2vw, 4.6rem); } .sw h1.xs { font-size: clamp(1.7rem, 8vw, 3.4rem); }
+    .sw-band > h2 { margin-bottom: 14px; } .sw-nums { grid-template-columns: 1fr 1fr; gap: 26px 20px; } .sw-nums dd { font-size: 4.2rem; } .sw-text { columns: 1; } .sw-now { padding: 16px 18px; } .sw-now .hd-i { width: 34px; height: 34px; } .sw-rounds { grid-auto-columns: minmax(38px, 1fr); }
+  }
+{% endblock %}
+{% block design %}
+<div class="sw">
+  {% include "tournaments/demo_banner.html" %}
+  <header class="sw-row sw-top">
+    <a class="sw-brand" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+    <nav class="sw-nav hd-scroll" aria-label="{% trans 'Tournament pages' %}"><a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% trans "Home" %}</a>{% for l in home.main_links %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</nav>
+    {% if user.is_authenticated %}<a class="sw-admin" href="{% tournamenturl 'tournament-admin-home' %}">{% trans "Manage" %}</a>{% endif %}
+  </header>
+  <div class="sw-row sw-hero" id="hd-main" tabindex="-1">
+    <p class="k">{% if tournament.short_name != tournament.name %}{{ tournament.short_name|default:"" }}<br>{% endif %}{% if content_block.format_description %}{{ content_block.format_description }}{% else %}{% trans "Debate tournament" %}{% endif %}{% include "home/_meta.html" %}</p>
+    <h1 class="{{ home.size }}">{{ home.title }}{% if home.accent %} <em>{{ home.accent }}</em>{% endif %}</h1>
+  </div>
+  <section class="sw-row sw-band"><h2>{% trans "Now" %}</h2><div class="b">
+    {% if home.next.url %}<a class="sw-now" href="{{ home.next.url }}">{% else %}<div class="sw-now q">{% endif %}<b>{{ home.next.title }}</b><p>{{ home.next.note }}</p>{% if home.next.url %}{% include "home/_icon.html" with name="arrow" %}</a>{% else %}</div>{% endif %}
+    {% if home.rounds %}<ol class="sw-rounds" aria-label="{% trans 'Rounds' %}">{% for r in home.rounds %}<li class="{% if r.done %}d{% elif r.current %}c{% endif %}" title="{{ r.name }}"{% if r.current %} aria-current="step"{% endif %}>{{ r.abbr }}</li>{% endfor %}</ol>{% endif %}
+  </div></section>
+  <section class="sw-row sw-band"><h2>{% trans "In numbers" %}</h2><dl class="b sw-nums">{% for s in home.stats %}<div><dt>{{ s.label }}</dt><dd{% if s.n > 999 %} class="w4"{% endif %}>{{ s.n }}</dd></div>{% endfor %}</dl></section>
+  <section class="sw-row sw-band"><h2>{% trans "Pages" %}</h2><div class="b">
+    {% include "home/_find.html" %}
+    {% if home.links %}<ul class="sw-list">{% for l in home.links %}<li><a href="{{ l.url }}"><span>{{ l.label }}</span>{% include "home/_icon.html" with name="arrow" %}</a></li>{% endfor %}</ul>{% else %}<p>{% trans "Draws, results and motions will appear here as they are released." %}</p>{% endif %}
+  </div></section>
+  <section class="sw-row sw-band"><h2>{% trans "About" %}</h2><div class="b sw-text hd-text">{% include "home/_about.html" %}{% if pref.tournament_staff %}{{ pref.tournament_staff|safe }}{% endif %}</div></section>
+  <footer class="sw-foot">{% include "home/_credit.html" %}</footer>
+</div>
+{% endblock %}

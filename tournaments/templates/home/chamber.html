@@ -1,0 +1,58 @@
+{% extends "home/base_home.html" %}
+{% load i18n l10n static debate_tags %}
+{% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">{% endblock %}
+{% block design-css %}
+  body.hd-chamber { background: #0d3527; }
+  .ch { --g: #0d3527; --g2: #124534; --br: #d9b25f; --pap: #f2eee0; --ink: #16302a; font-family: Mulish, system-ui, sans-serif; color: #eef0e4; min-height: 100vh; display: flex; flex-direction: column; background: var(--g); }
+  .ch-d { font-family: "Cormorant Garamond", Georgia, serif; }
+  .ch-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px clamp(16px, 4vw, 60px); border-bottom: 1px solid rgba(217,178,95,.4); } .ch-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; } .ch-brand img { width: 36px; height: 36px; }
+  .ch-nav { gap: 6px; min-width: 0; } .ch-nav a { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-weight: 600; border-radius: 4px; } .ch-nav a:hover { background: var(--g2); } .ch-nav a.on { color: var(--br); } .ch-admin { font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; } .ch-admin:hover { color: var(--br) !important; }
+  .ch-hall { text-align: center; padding: 30px 18px 46px; position: relative; }
+  .ch-arc { width: min(100%, 780px); display: block; margin: 0 auto; overflow: visible; } .ch-arc text { font: 700 8.4px Mulish, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .ch-title { max-width: 900px; margin: clamp(-160px, -14vw, -110px) auto 0; position: relative; display: flex; flex-direction: column; align-items: center; } .ch-title img { width: 92px; height: 92px; margin-bottom: 66px; }
+  .ch h1 { font-variant-numeric: lining-nums !important; font: 700 clamp(2.9rem, 6.8vw, 5.8rem)/.98 "Cormorant Garamond", Georgia, serif; letter-spacing: -.015em; text-wrap: balance; } .ch h1.s { font-size: clamp(2.4rem, 5vw, 4.3rem); } .ch h1.xs { font-size: clamp(2rem, 3.9vw, 3.3rem); line-height: 1.05; } .ch h1 em { display: block; color: var(--br); font-weight: 600; font-size: .74em; margin-top: .08em; }
+  .ch-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin-top: 16px !important; color: #cfd8c6; } .ch-meta span { display: flex; align-items: center; gap: 8px; }
+  .ch-sit { margin: 28px auto 0; display: inline-flex; align-items: center; gap: 20px; text-align: left; border: 1px solid var(--br); padding: 14px 26px; max-width: 100%; } .ch-sit b { display: block; font: 700 1.7rem/1.1 "Cormorant Garamond", serif; } .ch-sit span { color: #cfd8c6; } .ch-sit .hd-i { color: var(--br); width: 28px; height: 28px; } a.ch-sit:hover { background: var(--br); color: var(--ink) !important; } a.ch-sit:hover * { color: var(--ink); }
+  .ch-stats { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 34px !important; } .ch-stats div { display: flex; flex-direction: column-reverse; padding: 0 clamp(18px, 3vw, 42px); border-left: 1px solid rgba(217,178,95,.4); } .ch-stats div:first-child { border: 0; } .ch-stats dd { font: 700 2.9rem/1 "Cormorant Garamond", serif; font-variant-numeric: lining-nums; color: var(--br); } .ch-stats dt { font-weight: 400; }
+  .ch-paper { flex: 1; background: var(--pap); color: var(--ink); padding: 0 clamp(16px, 4vw, 60px) 26px; border-top: 5px solid var(--br); } .ch-in { max-width: 860px; margin: 0 auto; }
+  .ch-paper h2 { font: 700 2.2rem/1.1 "Cormorant Garamond", serif; text-align: center; padding: 42px 0 18px; } .ch-paper h3 { font: italic 600 1.45rem "Cormorant Garamond", serif; margin: 26px 0 4px; color: #7a5a12; }
+  .ch-order a { display: flex; align-items: center; gap: 18px; min-height: 54px; border-bottom: 1px solid #cfc8b0; font-weight: 600; font-size: 1.06rem; padding: 6px 4px; } .ch-order .hd-i { color: #8a6a1f; } .ch-order .hd-i:last-child { margin-left: auto; width: 1.1em; } .ch-order a:hover { background: #e7e0c8; }
+  .ch .hd-find { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #b8ae8c; padding: 4px 18px; } .ch .hd-find:focus-within { border-color: var(--g); } .ch .hd-find-list { background: #fff; border: 1px solid #b8ae8c; } .ch .hd-find-list a:hover, .ch .hd-find-list a:focus { background: #e7e0c8; }
+  .ch-about { text-align: center; max-width: 62ch; margin: 0 auto; } .ch-foot { border-top: 1px solid #cfc8b0; margin-top: 44px; padding-top: 18px; display: flex; justify-content: center; } .ch .hd-credit { display: flex; align-items: center; gap: 9px; font-size: .93rem; }
+  @media (max-width: 760px) {
+    .ch-top { flex-wrap: wrap; gap: 2px 14px; padding-bottom: 4px; } .ch-nav { order: 3; flex: 0 0 100%; margin: 0 -10px; } .ch-hall { padding: 24px 14px 36px; } .ch-title { margin-top: -27vw; } .ch-title img { width: 44px; height: 44px; margin-bottom: 15vw; } .ch-arc text { font-size: 0; }
+    .ch h1 { font-size: clamp(2.6rem, 13vw, 4.4rem); } .ch h1.s { font-size: clamp(2.2rem, 10.4vw, 3.6rem); } .ch h1.xs { font-size: clamp(1.9rem, 8.6vw, 3rem); }
+    .ch-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 0; } .ch-stats div:nth-child(odd) { border: 0; } .ch-sit { padding: 12px 18px; }
+  }
+{% endblock %}
+{% block design %}
+<div class="ch">
+  {% include "tournaments/demo_banner.html" %}
+  <header class="ch-top">
+    <a class="ch-brand" href="https://nekotab.com/"><img src="{% static 'logo.svg' %}" alt="">NekoTab</a>
+    <nav class="ch-nav hd-scroll" aria-label="{% trans 'Tournament pages' %}"><a class="on" href="{% tournamenturl 'tournament-public-index' %}" aria-current="page">{% trans "Home" %}</a>{% for l in home.main_links %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</nav>
+    {% if user.is_authenticated %}<a class="ch-admin" href="{% tournamenturl 'tournament-admin-home' %}">{% include "home/_icon.html" with name="gear" %}{% trans "Manage" %}</a>{% else %}<span></span>{% endif %}
+  </header>
+  <div class="ch-hall" id="hd-main" tabindex="-1">
+    <svg class="ch-arc" viewBox="0 0 400 200" role="img" aria-label="{% blocktrans trimmed with done=home.done total=home.total %}{{ done }} of {{ total }} rounds completed{% endblocktrans %}">
+      <g fill="none" stroke="#d9b25f" stroke-opacity=".35"><path d="M8 196a192 192 0 0 1 384 0"/><path d="M56 196a144 144 0 0 1 288 0"/></g>
+      {% for s in home.seats %}<circle cx="{{ s.x|unlocalize }}" cy="{{ s.y|unlocalize }}" r="{{ home.seat_r }}" {% if s.done %}fill="#d9b25f"{% elif s.current %}fill="#f2eee0" stroke="#d9b25f" stroke-width="2.5"{% else %}fill="#124534" stroke="#d9b25f" stroke-opacity=".7"{% endif %}><title>{{ s.name }}</title></circle>{% if home.seat_r > 11 %}<text x="{{ s.x|unlocalize }}" y="{{ s.y|unlocalize }}" fill="{% if s.done or s.current %}#16302a{% else %}#eef0e4{% endif %}" aria-hidden="true">{{ s.abbr }}</text>{% endif %}{% endfor %}
+    </svg>
+    <div class="ch-title">
+      <img src="{% static 'logo.svg' %}" alt="">
+      <h1 class="{{ home.size }}">{{ home.title }}{% if home.accent %} <em>{{ home.accent }}</em>{% endif %}</h1>
+      <p class="ch-meta">{% include "home/_meta.html" %}</p>
+      {% if home.next.url %}<a class="ch-sit" href="{{ home.next.url }}">{% else %}<div class="ch-sit">{% endif %}<div><b>{{ home.next.title }}</b><span>{{ home.next.note }}</span></div>{% if home.next.url %}{% include "home/_icon.html" with name="arrow" %}</a>{% else %}</div>{% endif %}
+      <dl class="ch-stats">{% for s in home.stats %}<div><dt>{{ s.label }}</dt><dd>{{ s.n }}</dd></div>{% endfor %}</dl>
+    </div>
+  </div>
+  <div class="ch-paper"><div class="ch-in">
+    <h2>{% trans "Order paper" %}</h2>
+    {% include "home/_find.html" %}
+    {% for g in home.groups %}<h3>{{ g.title }}</h3><ul class="ch-order">{% for l in g.links %}<li><a href="{{ l.url }}">{% include "home/_icon.html" with name=l.icon %}{{ l.label }}{% include "home/_icon.html" with name="arrow" %}</a></li>{% endfor %}</ul>{% empty %}<p class="ch-about" style="padding-top:22px">{% trans "Draws, results and motions will appear here as they are released." %}</p>{% endfor %}
+    <h2>{% trans "About the tournament" %}</h2>
+    <div class="ch-about hd-text">{% include "home/_about.html" %}{% if pref.tournament_staff %}{{ pref.tournament_staff|safe }}{% endif %}</div>
+    <footer class="ch-foot">{% include "home/_credit.html" %}</footer>
+  </div></div>
+</div>
+{% endblock %}
