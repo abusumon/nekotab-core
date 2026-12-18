@@ -12,6 +12,21 @@ from tournaments.models import Tournament
 logger = logging.getLogger(__name__)
 
 
+def _has_ticket_events():
+    from tickets.models import TicketEvent
+    return TicketEvent.objects.filter(is_published=True, is_active=True).exists()
+
+
+def _has_competitions():
+    from portal.models import Competition
+    return Competition.objects.filter(is_published=True).exists()
+
+
+# Listing pages that say "nothing here yet" until there is something to list. They are
+# noindex while empty, so they leave the sitemap too.
+EMPTY_LISTINGS = {'tickets:index': _has_ticket_events, 'portal-competitions': _has_competitions}
+
+
 class StaticViewSitemap(Sitemap):
     _priorities = {
         'tabbycat-index': 1.0,
@@ -101,6 +116,8 @@ class StaticViewSitemap(Sitemap):
             except NoReverseMatch:
                 logger.warning("Skipping sitemap item with missing route: %s", name)
                 continue
+            if name in EMPTY_LISTINGS and not EMPTY_LISTINGS[name]():
+                continue
             valid_items.append(name)
 
         return valid_items
@@ -125,15 +142,15 @@ class TournamentSitemap(Sitemap):
 
     def items(self):
         try:
-            # .real() excludes demos (URLs that delete themselves within hours are a
-            # steady drip of 404s) and empty shells (no teams or debates: thin pages
-            # that get crawled and then not indexed). Tournaments whose director set
-            # "Include site in search engines" to anything but "all pages" are left out.
+            # .indexable() is the same rule the tournament's pages use for their
+            # "noindex" tag: listing a page here that says "noindex" is an error in
+            # Search Console. Tournaments whose director set "Include site in search
+            # engines" to anything but "all pages" are left out.
             from options.models import TournamentPreferenceModel
             opted_out = (TournamentPreferenceModel.objects
                          .filter(section='public_features', name='search_engine_indexing')
                          .exclude(raw_value='all').values('instance_id'))
-            return Tournament.objects.real().exclude(pk__in=opted_out).order_by('-id')
+            return Tournament.objects.indexable().exclude(pk__in=opted_out).order_by('-id')
         except (FieldError, DatabaseError):
             logger.exception("Failed to build tournament sitemap queryset; returning empty list.")
             return []
@@ -166,9 +183,10 @@ class MotionBankSitemap(Sitemap):
     def items(self):
         try:
             from motionbank.models import MotionEntry
-            from motionbank.seo import primary_ids
-            # One URL per motion text: copies point their canonical at the primary entry.
-            return MotionEntry.objects.filter(is_approved=True, pk__in=primary_ids()).order_by('-created_at')
+            from motionbank.seo import sitemap_ids
+            # One URL per motion text (copies point their canonical at the primary
+            # entry), and only pages that aren't "noindex" for having too little on them.
+            return MotionEntry.objects.filter(is_approved=True, pk__in=sitemap_ids()).order_by('-created_at')
         except (FieldError, DatabaseError):
             logger.exception("Failed to build motionbank sitemap queryset; returning empty list.")
             return []

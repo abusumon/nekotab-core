@@ -1,5 +1,5 @@
 {% extends "nekotab/marketing_base.html" %}
-{% load i18n %}
+{% load humanize i18n motion_tags %}
 
 {% block page-title %}Debate Motions Database{% endblock %}
 {% block head-title %}<span class="emoji">📚</span> Debate Motions Database{% endblock %}
@@ -73,16 +73,17 @@
       <h2>Best way to use the motion bank</h2>
       <p>Start on the <a href="{% url 'motions' %}">NekoTab Motion Bank</a>, choose your format, then narrow by topic and year. For preparation, collect 10 to 20 motions from similar tournament levels and build short case outlines for each side.</p>
 
-      <h2>Common search intents we cover</h2>
+      {% motion_collections "format" 6 5 as formats %}
+      <h2>Recent motions in each format</h2>
+      {% for c in formats %}
+      <h3><a href="{{ c.url }}">{{ c.label }}</a> <small class="text-muted">{{ c.count|intcomma }} motions</small></h3>
       <ul>
-        <li>nekotab motion bank</li>
-        <li>debate motions</li>
-        <li>BP motions</li>
-        <li>WSDC motions</li>
-        <li>Public Forum motions</li>
-        <li>Lincoln-Douglas motion ideas</li>
-        <li>debate topics for tournament prep</li>
+        {% for m in c.rows %}
+        <li>{{ m.text }} <span class="text-muted">{% if m.url %}<a href="{{ m.url }}">{{ m.tournament }}</a>{% else %}{{ m.tournament }}{% endif %}{% if m.year and m.year not in m.tournament %}, {{ m.year }}{% endif %}</span></li>
+        {% endfor %}
       </ul>
+      {% endfor %}
+      <p>You can also <a href="/motions/browse/">browse by topic, year or tournament</a>, or <a href="/motions/random/">draw a random motion</a> for practice.</p>
 
       <h2>Related resources</h2>
       <p>For format-specific operations and tabbing workflows, explore <a href="{% url 'seo-bp-tab' %}">BP tabulation</a> and <a href="/debate-tournament-software/">choosing debate tournament software</a>. For comparative research, see <a href="{% url 'seo-debatedata-alt' %}">Debate Data alternative</a>. For coaching resources, use the <a href="{% url 'content:learn-hub' %}">Learn hub</a>.</p>

@@ -1,5 +1,5 @@
 {% extends "nekotab/marketing_base.html" %}
-{% load i18n %}
+{% load i18n motion_tags %}
 
 {% block page-title %}British Parliamentary Debate Tabulation{% endblock %}
 {% block head-title %}<span class="emoji">🇬🇧</span> BP Debate Tab{% endblock %}
@@ -22,7 +22,7 @@
       <h2>BP-Specific Features</h2>
       <ul>
         <li>4-team draws with Opening Government, Opening Opposition, Closing Government, and Closing Opposition</li>
-        <li>Power-pairing across all elimination brackets</li>
+        <li>Power-pairing by team points in the preliminary rounds</li>
         <li>Side balance constraints and pull-up management</li>
         <li>Speaker and team tab calculation with configurable tie-breaking</li>
         <li>Break eligibility rules for novice and open categories</li>
@@ -30,10 +30,39 @@
       </ul>
 
       <h2>How BP Draws Work in NekoTab</h2>
-      <p>NekoTab's draw engine automatically generates fair BP rooms by
-      power-pairing teams based on current standings. Side balancing ensures
-      no team is unfairly placed, and conflict detection prevents institutional
-      clashes. Pull-ups are handled automatically when bracket sizes are uneven.</p>
+      <p>Round 1 is drawn at random. From then on, teams are grouped into brackets by team points
+      (3 for a first, 2 for a second, 1 for a third, 0 for a fourth) and each room is filled from one bracket.
+      When a bracket doesn't divide by four, teams are pulled up from the bracket below to complete the room.</p>
+      <p>Positions are then assigned so that, over the tournament, every team speaks in Opening Government,
+      Opening Opposition, Closing Government and Closing Opposition as evenly as possible. A team that has already
+      had Closing Opposition twice costs more to put there again, and the draw picks the arrangement with the lowest
+      total cost. You can change how pull-ups are spread and how strictly positions are balanced in the draw settings.</p>
+
+      <h2>A BP Round, Step by Step</h2>
+      <ol>
+        <li>Mark which teams, judges and rooms are available. The number of available teams must divide by four, so add a swing team if it doesn't.</li>
+        <li>Generate the draw, check it, and confirm it.</li>
+        <li>Allocate judges: a chair for every room, then panellists and trainees. Conflicts with their own institution or team are avoided.</li>
+        <li>Release the draw, then the motion with its info slide.</li>
+        <li>Judges submit ballots from their phones. The four team ranks follow from the speaker scores, and tied totals are refused.</li>
+        <li>Confirm the results, complete the round, and draw the next one.</li>
+      </ol>
+
+      <h2>Standings and the Break</h2>
+      <p>Teams are ranked by team points, then by total speaker score, with further tie-breakers such as
+      draw strength available. Breaks can be separate for open, novice, ESL or any category you create,
+      and the break rounds (quarterfinals, semifinals, final) are generated from the ranking with two teams advancing from each room.</p>
+
+      {% motion_format_samples "bp" 10 as motions %}
+      {% if motions %}
+      <h2>Recent BP Motions</h2>
+      <p>Setting your own motions? These were set at recent BP tournaments. The <a href="/motions/format/bp/">BP motion collection</a> has thousands more.</p>
+      <ul>
+        {% for m in motions %}
+        <li>{{ m.text }} <span class="text-muted">{% if m.url %}<a href="{{ m.url }}">{{ m.tournament }}</a>{% else %}{{ m.tournament }}{% endif %}{% if m.year and m.year not in m.tournament %}, {{ m.year }}{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
 
       <div class="mt-4">
         <a href="{% url 'register-tournament' %}" class="btn btn-primary btn-lg">

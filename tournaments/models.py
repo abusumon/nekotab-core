@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Count, F, Prefetch, Q
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.functional import cached_property
 from django.utils import timezone
@@ -22,6 +23,11 @@ logger = logging.getLogger(__name__)
 
 # Compiled DNS-label regex (RFC 952 / 1123).
 _DNS_LABEL_RE = re.compile(r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$')
+
+# Names people give a tournament they are only trying things out with, e.g.
+# "Test Tournament", "Testing tourney", "dummy 1", "SAMPLE DEBATES 2026" (or under
+# three characters). Used only to keep them out of search engines.
+_TEST_NAME_RE = r'(^|[^a-z])(test|testing|dummy|sample|demo|asdf)([^a-z]|$)|^.{0,2}$'
 
 
 PROHIBITED_TOURNAMENT_SLUGS = [
@@ -133,6 +139,37 @@ class TournamentQuerySet(models.QuerySet):
                 .annotate(_n_teams=Count('team', distinct=True),
                           _n_debates=Count('round__debate', distinct=True))
                 .filter(_n_teams__gte=min_teams, _n_debates__gte=min_debates))
+
+    def indexable(self):
+        """Tournaments whose pages search engines may index.
+
+        The sitemap and the ``noindex`` tag both use this, so they cannot disagree
+        (on 2026-12-18 the sitemap listed 30 tournaments whose own page said
+        "noindex"). The bar is a tournament a stranger could learn something from:
+        enough teams, at least two rounds with results, and something published to
+        read. A director's own "Include site in search engines" setting is checked
+        separately, because it applies however good the tournament is.
+        """
+        from django.conf import settings as _settings
+        from options.models import TournamentPreferenceModel
+        from results.models import BallotSubmission
+        min_teams = int(getattr(_settings, 'INDEX_MIN_TEAMS', 6) or 0)
+        min_rounds = int(getattr(_settings, 'INDEX_MIN_ROUNDS', 2) or 0)
+        published = TournamentPreferenceModel.objects.filter(
+            instance_id=models.OuterRef('pk'), section__in=('public_features', 'tab_release'),
+        ).filter(
+            Q(name__in=('team_tab_released', 'speaker_tab_released', 'motion_tab_released', 'public_results',
+                        'public_motions', 'public_team_standings', 'public_breaking_teams'), raw_value='True')
+            | (Q(name='public_draw') & ~Q(raw_value__in=('', 'off'))))
+        run_rounds = (Round.objects.filter(tournament_id=models.OuterRef('pk'))
+                      .filter(Q(completed=True) | models.Exists(BallotSubmission.objects.filter(
+                          debate__round_id=models.OuterRef('pk'), confirmed=True)))
+                      .order_by().values('tournament_id').annotate(n=Count('pk')).values('n'))
+        return (self.filter(active=True, is_demo=False)
+                .exclude(name__iregex=_TEST_NAME_RE)
+                .annotate(_i_teams=Count('team', distinct=True),
+                          _i_rounds=Coalesce(models.Subquery(run_rounds), 0))
+                .filter(models.Exists(published), _i_teams__gte=min_teams, _i_rounds__gte=min_rounds))
 
     def showcase(self):
         """Tournaments to list on the home page.

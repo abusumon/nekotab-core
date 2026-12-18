@@ -17,7 +17,8 @@
 {% endcomment %}
 {% load i18n %}
 {% if ads_enabled %}
-<div class="nk-support-note" id="nkSupportNote" hidden>
+<template id="nkSupportNoteT">
+<div class="nk-support-note" id="nkSupportNote">
   <span class="nk-support-note__text">
     {% if ads_removal_url %}
       {% blocktrans trimmed with price=ads_price_label %}
@@ -40,10 +41,13 @@
   <button type="button" class="nk-support-note__x" id="nkSupportNoteX"
           aria-label="{% trans 'Dismiss' %}">&times;</button>
 </div>
+</template>
 <script>
 (function () {
-  var note = document.getElementById('nkSupportNote');
-  if (!note) return;
+  // In a <template>: not part of the page, nor the first words search engines read
+  // on every tournament, unless a blocker is actually found.
+  var tpl = document.getElementById('nkSupportNoteT');
+  if (!tpl || !tpl.content) return;
   var KEY = 'nkSupportNoteHidden';
   var HIDE_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -65,7 +69,8 @@
     if (bait.parentNode) bait.parentNode.removeChild(bait);
     if (!blocked) return;
 
-    note.removeAttribute('hidden');
+    tpl.parentNode.insertBefore(tpl.content.cloneNode(true), tpl);
+    var note = document.getElementById('nkSupportNote');
     var x = document.getElementById('nkSupportNoteX');
     if (x) {
       x.addEventListener('click', function () {
