@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 def _has_ticket_events():
-    from tickets.models import TicketEvent
-    return TicketEvent.objects.filter(is_published=True, is_active=True).exists()
+    from tickets.views_public import events_on_sale
+    return events_on_sale().exists()
 
 
 def _has_competitions():
@@ -205,8 +205,8 @@ class TicketEventSitemap(Sitemap):
 
     def items(self):
         try:
-            from tickets.models import TicketEvent
-            return TicketEvent.objects.filter(is_published=True, is_active=True).select_related('organization')
+            from tickets.views_public import events_on_sale
+            return events_on_sale().select_related('organization').order_by('pk')
         except (FieldError, DatabaseError, Exception):
             logger.exception("Failed to build ticket event sitemap queryset; returning empty list.")
             return []
