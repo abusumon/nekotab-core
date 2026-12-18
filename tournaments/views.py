@@ -727,6 +727,12 @@ class CreateTournamentView(LoginRequiredMixin, WarnAboutDatabaseUseMixin, Create
         from django.core.cache import cache
         cache.set(f'subdom_tour_exists_{tournament.slug.lower()}', True, 300)
 
+        # The home page picked on the form. "custom" is not a setting yet: the standard page
+        # shows until a page made with Emet is published.
+        design = self.request.POST.get('home_design', '')
+        if design in home_designs.DESIGN_IDS:
+            tournament.preferences['public_features__home_design'] = design
+
         preset_slug = (self.request.POST.get('preset') or '').strip().lower()
         if preset_slug:
             try:
@@ -740,6 +746,11 @@ class CreateTournamentView(LoginRequiredMixin, WarnAboutDatabaseUseMixin, Create
             next_url = f"{configure_url}?preset={preset_slug}"
         else:
             next_url = reverse_tournament('tournament-configure', tournament=tournament)
+
+        if design == home_designs.CUSTOM:
+            studio_url = home_designs.studio_entry(self.request.user, tournament)
+            if studio_url:
+                return redirect(studio_url)
 
         # Send an unpaid tournament to the purchase page rather than letting
         # the paywall middleware bounce it there. Same destination, but the
@@ -791,6 +802,13 @@ class CreateTournamentView(LoginRequiredMixin, WarnAboutDatabaseUseMixin, Create
         kwargs['demo_used'] = used
         kwargs['demo_remaining'] = max(0, demo_limit - used) if demo_limit else None
         kwargs['demo_exhausted'] = bool(demo_limit and used >= demo_limit)
+
+        kwargs['home_designs'] = [{'id': d[0], 'name': d[1], 'line': d[2]} for d in home_designs.DESIGNS]
+        kwargs['has_studio'] = home_designs.studio_available()
+        chosen = self.request.POST.get('home_design') or self.request.GET.get('design') or ''
+        kwargs['home_design'] = chosen if chosen in home_designs.DESIGN_IDS or (
+            chosen == home_designs.CUSTOM and kwargs['has_studio']) else home_designs.STANDARD
+        kwargs['pro_price'] = getattr(settings, 'PRO_PRICE_LABEL', '$15')
 
         preset_slug = (self.request.GET.get('preset') or '').strip().lower()
         kwargs['preset_slug'] = ''

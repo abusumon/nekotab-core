@@ -51,6 +51,29 @@ def published_custom(tournament):
         return None
 
 
+def studio_available():
+    """Whether "Design with Emet" exists on this site (it lives in the private ``portal`` app)."""
+    from django.apps import apps
+    return apps.is_installed('portal')
+
+
+def studio_entry(user, tournament):
+    """Where someone who chose "Design with Emet" goes: the studio, or first the upgrade page
+    (which opens the studio once the tournament is on Pro or Club). '' without the studio."""
+    if not studio_available():
+        return ''
+    from urllib.parse import urlencode
+    studio = '/portal/design/%s/' % tournament.slug
+    try:
+        from agent_api.chat import emet_level
+        if emet_level(user, tournament) != 'none':
+            return studio
+    except Exception:
+        logger.exception("Could not check Emet access for %s", tournament.slug)
+        return studio  # the studio explains itself to anyone who can't use it
+    return '/premium/%d/?%s' % (tournament.pk, urlencode({'need': 'design', 'next': studio}))
+
+
 # ── Title ────────────────────────────────────────────────────────────────────
 
 _TAIL = re.compile(

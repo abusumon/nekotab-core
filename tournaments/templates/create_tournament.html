@@ -80,6 +80,25 @@
     .ct-alert { border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; font-size: .92rem; line-height: 1.5; background: #eef2fb; border-left: 4px solid var(--marine); }
     .ct-alert.error { background: #fef2f2; border-left-color: var(--error); }
 
+    /* Home page designs */
+    .ct-designs { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; border: 0; margin: 0; padding: 0; min-width: 0; }
+    @media (min-width: 640px) { .ct-designs { grid-template-columns: 1fr 1fr 1fr; } }
+    .ct-design { position: relative; display: block; border: 1px solid var(--field); border-radius: 13px; overflow: hidden; cursor: pointer; background: var(--white); transition: border-color .15s, box-shadow .15s; }
+    .ct-design input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ct-design img.shot { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: left top; border-bottom: 1px solid #e4e4e7; background: #f4f4f5; }
+    .ct-design .tx { display: block; padding: 10px 12px 12px; font-size: .83rem; line-height: 1.4; color: var(--muted); }
+    .ct-design .tx b { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--black); font-size: .94rem; margin-bottom: 2px; }
+    .ct-design .ok { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #a1a1aa; flex-shrink: 0; display: grid; place-items: center; }
+    .ct-design .ok svg { width: 12px; height: 12px; color: var(--white); opacity: 0; }
+    .ct-design:hover { border-color: #a1a1aa; }
+    .ct-design:has(:checked) { border-color: var(--marine); box-shadow: 0 0 0 2px var(--marine); }
+    .ct-design :checked ~ .tx .ok { background: var(--marine); border-color: var(--marine); } .ct-design :checked ~ .tx .ok svg { opacity: 1; }
+    .ct-design:focus-within:has(:focus-visible) { outline: 3px solid rgba(11,61,145,.4); outline-offset: 3px; }
+    .ct-design.emet { grid-column: 1 / -1; display: flex; align-items: center; background: var(--ink); border-color: var(--ink); }
+    .ct-design.emet img { width: 46px; height: 46px; margin-left: 16px; flex-shrink: 0; }
+    .ct-design.emet .tx { flex: 1; padding: 15px 16px; color: #c4c4cc; font-size: .87rem; } .ct-design.emet .tx b { color: var(--white); }
+    .ct-design .pro { font-size: .72rem; font-weight: 700; background: var(--marine); color: var(--white); border-radius: 99px; padding: 2px 9px; margin-right: auto; }
+
     .ct-submit-row { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
     .ct-submit { min-height: 54px; padding: 0 28px; border: 0; border-radius: 12px; background: var(--marine); color: var(--white); font: inherit;
                  font-weight: 700; font-size: 1.03rem; cursor: pointer; transition: background .15s; flex: 1 1 220px; max-width: 320px; }
@@ -211,9 +230,29 @@
         </div>
       </section>
 
+      <section class="ct-section" aria-labelledby="s4">
+        <h2 class="ct-section-h" id="s4"><span class="ct-num">4</span>{% trans "Home page" %}</h2>
+        <p class="ct-section-sub">{% trans "What visitors see first. You can switch at any time." %}</p>
+        <div class="ct-designs" role="radiogroup" aria-labelledby="s4">
+          <label class="ct-design"><input type="radio" name="home_design" value="standard"{% if home_design == "standard" %} checked{% endif %}>
+            <img class="shot" src="{% static 'home/standard.webp' %}" alt="" width="960" height="600" loading="lazy" decoding="async">
+            <span class="tx"><b>{% trans "Standard" %}{% include "home/_tick.html" %}</b>{% trans "The classic NekoTab page" %}</span></label>
+          {% for d in home_designs %}
+          <label class="ct-design"><input type="radio" name="home_design" value="{{ d.id }}"{% if home_design == d.id %} checked{% endif %}>
+            <img class="shot" src="{% static 'home/' %}{{ d.id }}.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+            <span class="tx"><b>{{ d.name }}{% include "home/_tick.html" %}</b>{{ d.line }}</span></label>
+          {% endfor %}
+          {% if has_studio %}
+          <label class="ct-design emet"><input type="radio" name="home_design" value="custom"{% if home_design == "custom" %} checked{% endif %}>
+            <img src="{% static 'logo.svg' %}" alt="" width="46" height="46">
+            <span class="tx"><b>{% trans "Design with Emet" %}<span class="pro">Pro</span>{% include "home/_tick.html" %}</b>{% blocktrans trimmed with price=pro_price %}Describe the page you want and Emet builds it. Part of Pro ({{ price }} for this tournament) and Club.{% endblocktrans %}</span></label>
+          {% endif %}
+        </div>
+      </section>
+
       <div class="ct-submit-row">
         <button type="submit" class="ct-submit" id="createBtn">{% trans "Create tournament" %}</button>
-        <span class="ct-submit-note">
+        <span class="ct-submit-note" id="createNote" data-emet="{% trans "Your tournament is saved first. Then you go to the payment page, and the design studio opens when you have paid. With a club or Pro access, it opens right away." %}">
           {% if premium_enabled %}{% blocktrans trimmed with price=price_label %}Next you'll go to a one-time {{ price }} checkout, and your tournament is ready right after.{% endblocktrans %}
           {% else %}{% trans "Free to create. Your tab is ready the moment you click." %}{% endif %}
         </span>
@@ -263,10 +302,19 @@
   var start = document.getElementById('id_event_start_date'), end = document.getElementById('id_event_end_date');
   start.addEventListener('change', function () { end.min = start.value; });
   if (start.value) end.min = start.value;
+  var note = document.getElementById('createNote'), usual = note.textContent, btn = document.getElementById('createBtn'), label = btn.textContent;
+  function designs() {
+    var emet = document.querySelector('[name=home_design]:checked');
+    emet = emet && emet.value === 'custom';
+    note.textContent = emet ? note.dataset.emet : usual;
+    label = btn.textContent = emet ? '{% trans "Create and design" %}' : '{% trans "Create tournament" %}';
+  }
+  document.querySelectorAll('[name=home_design]').forEach(function (r) { r.addEventListener('change', designs); });
+  designs();
   document.getElementById('createForm').addEventListener('submit', function () {
     var b = document.getElementById('createBtn');
     setTimeout(function () { b.disabled = true; b.textContent = '{% trans "Creating your tournament…" %}'; }, 0);
-    setTimeout(function () { b.disabled = false; b.textContent = '{% trans "Create tournament" %}'; }, 15000);
+    setTimeout(function () { b.disabled = false; b.textContent = label; }, 15000);
   });
 })();
 </script>
