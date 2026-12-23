@@ -1,0 +1,22 @@
+{% comment %}First-touch attribution cookie, set after analytics consent. Inside _tracking.html's script, and on
+  its own in base.html (tournament pages), where the marketing tags don't load.{% endcomment %}{% if not inline %}<script>
+window.__nekoConsentQueue = window.__nekoConsentQueue || [];
+{% endif %}// First-touch attribution: where this visitor first came from (kept 90 days,
+// first-party only). Read at sign-up so marketing can see which channels bring
+// real users.
+window.__nekoConsentQueue.push(function () {
+  if (document.cookie.indexOf('nk_ft=') !== -1) return;
+  // Shared across nekotab.com and every tournament's subdomain: people often arrive on a
+  // tournament's page from WhatsApp and sign up on nekotab.com later.
+  var own = /(^|\.)nekotab\.com$/i, domain = own.test(location.hostname) ? '; domain=.nekotab.com' : '';
+  var p = new URLSearchParams(location.search), d = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(function (k) {
+    var v = p.get(k); if (v) d[k] = v.slice(0, 120);
+  });
+  d.landing = (/^(www\.)?nekotab\.com$/i.test(location.hostname) ? '' : location.hostname) + location.pathname.slice(0, 160);
+  if (document.referrer && !own.test(new URL(document.referrer).hostname)) d.ref = document.referrer.slice(0, 200);
+  d.at = new Date().toISOString().slice(0, 10);
+  document.cookie = 'nk_ft=' + encodeURIComponent(JSON.stringify(d)) + '; path=/; max-age=' + (90 * 86400) + '; samesite=lax' + domain + (location.protocol === 'https:' ? '; secure' : '');
+});
+{% if not inline %}</script>
+{% endif %}

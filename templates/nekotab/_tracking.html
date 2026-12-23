@@ -5,20 +5,7 @@
 {% endcomment %}
 <script>
 window.__nekoConsentQueue = window.__nekoConsentQueue || [];
-// First-touch attribution: where this visitor first came from (kept 90 days,
-// first-party only). Read at sign-up so marketing can see which channels bring
-// real users.
-window.__nekoConsentQueue.push(function () {
-  if (document.cookie.indexOf('nk_ft=') !== -1) return;
-  var p = new URLSearchParams(location.search), d = {};
-  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(function (k) {
-    var v = p.get(k); if (v) d[k] = v.slice(0, 120);
-  });
-  d.landing = location.pathname.slice(0, 200);
-  if (document.referrer && document.referrer.indexOf(location.host) === -1) d.ref = document.referrer.slice(0, 200);
-  d.at = new Date().toISOString().slice(0, 10);
-  document.cookie = 'nk_ft=' + encodeURIComponent(JSON.stringify(d)) + '; path=/; max-age=' + (90 * 86400) + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
-});
+{% include "nekotab/_first_touch.html" with inline=True %}
 {% if tracking.meta_pixel_id or tracking.google_ids %}
 window.__nekoConsentQueue.push(function () {
   {% if tracking.meta_pixel_id %}

@@ -30,6 +30,7 @@ from tournaments.models import Round
 from users.permissions import Permission
 from utils.misc import build_tournament_absolute_uri, reverse_tournament
 from utils.plans import new_features_visible, tournament_allows, upgrade_url
+from utils.share import public_tournament_url, tag_links
 
 from .views import DrawStatusEdit
 
@@ -44,7 +45,8 @@ SHARE_SESSION_KEY = 'draw_share_text_%s'
 
 def draw_share_text(round, limit=3500):
     """Plain-text draw for WhatsApp/Discord: one line per room."""
-    lines = [f"{round.tournament.short_name or round.tournament.name}: {round.name} draw"]
+    lines = [f"{round.tournament.short_name or round.tournament.name}: {round.name} draw",
+             public_tournament_url(round.tournament)]
     if round.starts_at:
         lines.append(_("Debates start at %(time)s") % {'time': round.starts_at.strftime('%H:%M')})
     lines.append('')
@@ -198,6 +200,7 @@ def release_panel_context(request, round):
     from urllib.parse import quote
     t = round.tournament
     share = request.session.get(SHARE_SESSION_KEY % round.pk) if round.draw_teams_only else None
+    share = tag_links(share, 'whatsapp', 'draw') if share else share
     return {
         'teams_allowed': tournament_allows(t, 'release_to_teams'),
         'upgrade_url': upgrade_url(t),
