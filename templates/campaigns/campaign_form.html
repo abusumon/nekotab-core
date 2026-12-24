@@ -144,7 +144,7 @@
         <div class="form-group full-width">
           <label class="form-label">Additional Emails</label>
           {{ audience_form.custom_emails }}
-          <p class="form-hint">Extra email addresses to include (one per line)</p>
+          <p class="form-hint">One per line. If you choose no roles, tournament, tags or date above, the campaign goes only to these addresses.</p>
         </div>
 
         <div class="full-width">
@@ -1077,7 +1077,10 @@ function previewRecipients() {
   fetch('/analytics/participants/recipient-preview/?' + params.toString())
     .then(r => r.json())
     .then(data => {
-      let count = data.count || 0;
+      // A list of addresses with no filters means only those addresses
+      const customOnly = document.querySelector('textarea[name="custom_emails"]');
+      const filtered = params.toString() || document.querySelector('input[name="tag_filter"]:checked');
+      let count = (customOnly && customOnly.value.trim() && !filtered) ? 0 : (data.count || 0);
       // Add custom emails count
       const customEl = document.querySelector('textarea[name="custom_emails"]');
       if (customEl && customEl.value.trim()) {
