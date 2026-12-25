@@ -200,7 +200,7 @@ TABBYCAT_APPS = (
 # only when importable, so this codebase runs without them.
 import importlib.util  # noqa: E402
 
-for _optional_app in ('agent_api', 'portal'):
+for _optional_app in ('agent_api', 'portal', 'arena'):
     if importlib.util.find_spec(_optional_app) is not None:
         TABBYCAT_APPS += (_optional_app,)
 
@@ -266,7 +266,8 @@ TEMPLATES = [
                 'utils.context_processors.debate_context',  # for tournament config vars
                 'dynamic_preferences.processors.global_preferences',
             ] + (['portal.context_processors.public_nav', 'portal.context_processors.tracking']
-                 if 'portal' in TABBYCAT_APPS else []),
+                 if 'portal' in TABBYCAT_APPS else []) + (
+                ['arena.context_processors.server_nav'] if 'arena' in TABBYCAT_APPS else []),
             'loaders': [
                 ('django.template.loaders.cached.Loader', [
                     'django.template.loaders.filesystem.Loader',
@@ -558,8 +559,12 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
-CELERY_TASK_TRACK_STARTED = True
+# Nothing reads task results, and each one cost two Redis writes and a day's storage.
+CELERY_TASK_IGNORE_RESULT = True
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+# Beat wakes for every due job anyway. Its default is to also ask the database
+# every 5 s whether the timetable was edited.
+CELERY_BEAT_MAX_LOOP_INTERVAL = 60
 
 # ---------------------------------------------------------------------------
 # Celery queues — separate workers can consume individual queues to isolate
@@ -588,8 +593,6 @@ CELERY_TASK_ROUTES = {
     'analytics.tasks.flush_analytics_buffer':         {'queue': 'analytics'},
     'analytics.tasks.aggregate_analytics_hourly':     {'queue': 'analytics'},
     'analytics.tasks.populate_daily_stats':           {'queue': 'analytics'},
-    'analytics.tasks.touch_active_session':           {'queue': 'analytics'},
-    'analytics.tasks.cleanup_stale_sessions':         {'queue': 'analytics'},
     # Media processing (thumbnail generation, S3 upload)
     'organizations.tasks.process_media_asset':        {'queue': 'media'},
     # Lifecycle (heavy, runs infrequently — isolated to avoid blocking others)
@@ -598,6 +601,9 @@ CELERY_TASK_ROUTES = {
     'tournaments.tasks.cleanup_expired_demos':         {'queue': 'lifecycle'},
     # Notifications (email delivery, push) — high-priority, separate from analytics
     'notifications.*':                                {'queue': 'notifications'},
+    # A big round is hundreds of emails: they wait here, not in front of sign-in and payment mail.
+    'arena.tasks.send_invites':                       {'queue': 'default'},
+    'arena.tasks.*':                                  {'queue': 'notifications'},
     'donations.tasks.send_payment_reminders':          {'queue': 'notifications'},
     'donations.tasks.send_premium_gifts':              {'queue': 'notifications'},
     # Default queue catches everything else
@@ -611,7 +617,8 @@ CELERY_BEAT_SCHEDULE = {
     'flush-analytics-buffer': {
         'task': 'analytics.tasks.flush_analytics_buffer',
         'schedule': 30.0,
-        'options': {'queue': 'analytics'},
+        # The next one is due by then: don't let them pile up behind a slow job.
+        'options': {'queue': 'analytics', 'expire_seconds': 25},
     },
     # Hourly per-org aggregation — keeps the analytics dashboard fresh without
     # waiting until midnight. Runs at the top of every hour.
@@ -650,6 +657,21 @@ CELERY_BEAT_SCHEDULE = {
     # 2026-11-18. The task still exists; add the entry back to restart it.
 }
 
+if 'portal' in TABBYCAT_APPS:
+    MIDDLEWARE.append('portal.announcement.AnnouncementMiddleware')
+
+# NekoTab Server, the online debate rooms (private app). Calls go through a LiveKit server; without
+# these three the rooms still work, with no sound or picture. ARENA_PUBLIC opens
+# it to every tab director; until then only superusers can set one up.
+LIVEKIT_URL = os.environ.get('LIVEKIT_URL', '')            # wss://nekotab.com
+LIVEKIT_API_KEY = os.environ.get('LIVEKIT_API_KEY', '')
+LIVEKIT_API_SECRET = os.environ.get('LIVEKIT_API_SECRET', '')
+LIVEKIT_API_URL = os.environ.get('LIVEKIT_API_URL', '')    # the same server from inside: http://livekit:7880
+ARENA_PUBLIC = os.environ.get('ARENA_PUBLIC', '0').lower() in ('1', 'true', 'yes')
+# Busy venues up to which every camera, and then the speaker's alone, may be on: "6,16".
+if os.environ.get('ARENA_CAMERAS'):
+    ARENA_CAMERAS = dict(zip(('all', 'speaker'), map(int, os.environ['ARENA_CAMERAS'].split(','))))
+
 # NekoTab's nightly owner report at 23:00 Bangladesh time (17:00 UTC; beat runs
 # in UTC). Only when the private portal app is installed.
 if 'portal' in TABBYCAT_APPS:
@@ -669,6 +691,13 @@ if 'portal' in TABBYCAT_APPS:
         'task': 'portal.tasks.send_team_nudges',
         'schedule': crontab(minute=20),
         'options': {'queue': 'notifications'},
+    }
+if 'arena' in TABBYCAT_APPS:
+    # NekoTab Server: a released draw becomes venues, and invitations go out.
+    CELERY_BEAT_SCHEDULE['arena-follow-tabs'] = {
+        'task': 'arena.tasks.follow_tabs',
+        'schedule': 60.0,
+        'options': {'queue': 'notifications', 'expire_seconds': 50},
     }
 
 # ==============================================================================

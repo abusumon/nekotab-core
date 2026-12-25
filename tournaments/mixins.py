@@ -122,8 +122,12 @@ class TournamentMixin(TabbycatPageTitlesMixin, TournamentFromUrlMixin):
             except Exception:
                 pass
 
-        # Lack of current_round caused by creating a tournament without rounds
-        if t.current_round is None:
+        # Lack of current_round caused by creating a tournament without rounds.
+        # Remembered for a few minutes: this was the only query left on a public
+        # page served from the cache, and each needs its own database connection.
+        rounds_key = f'tournament_{t.pk}_has_rounds'
+        has_rounds = cache.get(rounds_key)
+        if not has_rounds and t.current_round is None:
             if hasattr(self.request, 'user') and self.request.user.is_superuser:
                 messages.warning(request, _("You've been redirected to this "
                     "page because tournament %(tournament)s has no rounds. "
@@ -139,6 +143,8 @@ class TournamentMixin(TabbycatPageTitlesMixin, TournamentFromUrlMixin):
                     {'tournament': t.name})
                 url = add_query_string_parameter(reverse('tabbycat-index'), 'redirect', 'false')
                 return redirect(url)
+        if not has_rounds:
+            cache.set(rounds_key, True, 300)
 
         try:
             return super().dispatch(request, *args, **kwargs)

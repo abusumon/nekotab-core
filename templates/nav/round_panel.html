@@ -48,6 +48,21 @@
         {% else %} circle-todo{% endif %}"></i>{% trans "Display" %}
     </a>
 
+    {% if server_nav.codes %}
+    <a href="{% roundurl 'judge-codes' r %}" data-parent="#rh{{ r.id }}"
+       class="list-group-item {% if codes_nav and round == r %}active{% endif %}">
+      <i data-feather="circle" class="circle-icon
+        {% if r.completed %} circle-done
+        {% elif r.draw_status == r.Status.NONE or r.draw_status == r.Status.DRAFT %} circle-later
+        {% else %} circle-todo{% endif %}"></i>{% trans "Judge Codes" %}
+    </a>
+    {% endif %}
+    {% if server_nav.board and r.draw_status == r.Status.RELEASED and not r.completed %}
+    <a href="{{ server_nav.board }}" data-parent="#rh{{ r.id }}" class="list-group-item">
+      <i data-feather="circle" class="circle-icon circle-todo"></i>{% trans "Live Board" %}
+    </a>
+    {% endif %}
+
     <a href="{% roundurl 'results-round-list' r %}" data-parent="#rh{{ r.id }}"
        class="list-group-item {% if results_nav and round == r %}active{% endif %}">
       <i data-feather="circle" class="circle-icon

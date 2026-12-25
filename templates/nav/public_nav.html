@@ -1,5 +1,11 @@
 {% load debate_tags i18n %}
 
+{% if server_nav.lobby %}
+  <li class="nav-item">
+    <a class="nav-link" href="{{ server_nav.lobby }}">{% trans "Online Venues" %}</a>
+  </li>
+{% endif %}
+
 <!-- TAB RELEASES -->
 {% if pref.team_tab_released %}
   <li class="nav-item {% if tab_team_nav %}active{% endif %}">

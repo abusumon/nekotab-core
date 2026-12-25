@@ -20,7 +20,6 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.text import slugify
-from django.views.decorators.cache import cache_page
 from django.views.generic import TemplateView, ListView, View
 
 from tournaments.models import SHOWCASE_CACHE_KEY, Tournament, Round
@@ -30,6 +29,7 @@ from participant_crm.models import ParticipantProfile
 from participants.models import Speaker, Adjudicator
 from donations.models import DonationTransaction
 from organizations.models import OrgEvent
+from utils.page_cache import cache_page_per_user
 from .models import PageView, DailyStats, ActiveSession
 
 User = get_user_model()
@@ -196,7 +196,7 @@ def _ai_referral_stats(since):
     }
 
 
-@method_decorator(cache_page(60), name='dispatch')
+@method_decorator(cache_page_per_user(60), name='get')
 class DashboardView(SuperuserRequiredMixin, TemplateView):
     """Main analytics dashboard.
 
@@ -692,7 +692,7 @@ class OwnerDashboardView(SuperuserRequiredMixin, TemplateView):
         return context
 
 
-@method_decorator(cache_page(60), name='dispatch')
+@method_decorator(cache_page_per_user(60), name='get')
 class DonationsAnalyticsView(SuperuserRequiredMixin, TemplateView):
     """Donations-focused analytics dashboard sourced from Lemon webhook data."""
     template_name = 'analytics/donations.html'

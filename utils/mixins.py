@@ -6,10 +6,11 @@ from django.conf import settings
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.db import connection
 from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
 from django.views.generic.base import ContextMixin
 
 from users.permissions import has_full_access, has_permission
+
+from .page_cache import cache_public_page
 
 if TYPE_CHECKING:
     from users.permissions import permission_type
@@ -186,6 +187,6 @@ class CacheMixin:
 
     cache_timeout = settings.PUBLIC_FAST_CACHE_TIMEOUT
 
-    @method_decorator(cache_page(cache_timeout))
+    @method_decorator(cache_public_page(cache_timeout))
     def dispatch(self, *args, **kwargs):
         return super().dispatch(*args, **kwargs)

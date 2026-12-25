@@ -34,6 +34,7 @@
 
 {% block content %}
 
+  {% for door in server_doors %}{% include "arena/_door.html" %}{% endfor %}
   <div class="list-group">
 
     {% if pref.public_checkins_submit %}

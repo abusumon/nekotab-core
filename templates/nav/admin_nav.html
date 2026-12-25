@@ -301,6 +301,12 @@
     {% include 'nav/round_panel.html' %}
   {% endfor %}
 
+  {% if server_nav.setup %}
+    <a class="list-group-item main-menu-item" href="{{ server_nav.setup }}">
+      <i data-feather="video"></i><span class="d-none d-md-inline">{% trans "NekoTab Server" %}</span>
+    </a>
+  {% endif %}
+
   {% if premium_purchase_url %}
     {% comment %}
       Shown only while this tournament is on a trial and still unpaid — a

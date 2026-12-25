@@ -23,7 +23,6 @@ from users.permissions import Permission
 from utils.middleware import is_slug_dns_safe
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.decorators.cache import cache_page
 from django.views.generic.base import TemplateView
 from django.views.generic.edit import CreateView, FormView, UpdateView
 from django.forms import IntegerField
@@ -40,6 +39,7 @@ from users.permissions import has_permission, Permission
 from utils.misc import build_tournament_absolute_uri, redirect_round, redirect_tournament, reverse_round, reverse_tournament
 from utils.mixins import (AdministratorMixin, AssistantMixin, TabbycatPageTitlesMixin,
                           WarnAboutDatabaseUseMixin, WarnAboutLegacySendgridConfigVarsMixin)
+from utils.page_cache import cache_public_page
 from utils.tables import TabbycatTableBuilder
 from utils.views import ModelFormSetView, PostOnlyRedirectView, VueTableTemplateView
 
@@ -320,7 +320,7 @@ class TournamentPublicHomeView(TournamentMixin, TemplateView):
             self.design = home_designs.STANDARD
         # The design is part of the cache key, so choosing another one shows at once.
         version = getattr(self.custom, 'pk', '')
-        cached = cache_page(settings.PUBLIC_FAST_CACHE_TIMEOUT, key_prefix=f'home-{self.design}-{version}')
+        cached = cache_public_page(settings.PUBLIC_FAST_CACHE_TIMEOUT, key_prefix=f'home-{self.design}-{version}')
         return cached(super().dispatch)(request, *args, **kwargs)
 
     def get_template_names(self):

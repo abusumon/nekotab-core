@@ -12,12 +12,12 @@ from django.views.i18n import JavaScriptCatalog
 from django.contrib.sitemaps.views import sitemap
 from django.utils.module_loading import import_string
 from django.views.generic import RedirectView, TemplateView
-from django.views.decorators.cache import cache_page
 
 import tournaments.views
 from importer.views import LoadDemoView
 from participant_crm.views import UnsubscribeView as CrmUnsubscribeView
 from organizations import views as organizations_views
+from utils.page_cache import cache_public_page
 from users.views import BlankSiteStartView, GoogleOAuthLoginGuardView, UserDashboardView
 from sitemaps import StaticViewSitemap, TournamentSitemap, MotionBankSitemap, TicketEventSitemap
 from content.sitemaps import LearnArticleSitemap, TrustPagesSitemap
@@ -58,6 +58,7 @@ urlpatterns = [
     *([re_path(r'^(?=(?:me|emet|portal|og|team|competitions|join|club|weekly|debaters|online-debate-competition|import-from-calicotab|debate-tournament-analyzer)(?:/|$)|analytics/(?:team|featured|competitions|join|marketing|clubs|adsense|emet|mcp|digest|weekly|inbox|cleanup)(?:/|$))',
              include('portal.urls'))]
       if 'portal' in settings.INSTALLED_APPS else []),
+    *([path('server/', include('arena.urls'))] if 'arena' in settings.INSTALLED_APPS else []),
     path('me/',
         UserDashboardView.as_view(),
         name='user-dashboard'),
@@ -325,7 +326,7 @@ urlpatterns = [
     path('congress-debate-tabulation/',
         RedirectView.as_view(url='/debate-tournament-software/', permanent=True)),
     path('debate-motions/',
-        cache_page(60)(
+        cache_public_page(60)(
             TemplateView.as_view(
                 template_name='pages/debate-motions.html',
                 extra_context={

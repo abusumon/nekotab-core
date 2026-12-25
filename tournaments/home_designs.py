@@ -146,6 +146,13 @@ def home_links(t, pref, on_subdomain=False):
             for r in reversed(rounds):
                 add('draw' if r == rounds[-1] else f'draw-{r.seq}', _("%(round)s draw") % {'round': r.name},
                     reverse_round('draw-public-for-round', r), 'draw', 'live', r == rounds[-1])
+    try:  # an optional private add-on
+        from arena.context_processors import lobby_url
+    except ImportError:
+        pass
+    else:
+        if lobby_url(t):
+            add('server', _("Online venues"), lobby_url(t), 'globe', 'live', True)
     if on('public_results') and t.rounds_with_released_results.exists():
         add('results', _("Results"), tourl('results-public-index'), 'results', 'live', True)
     if on('public_motions'):

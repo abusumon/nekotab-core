@@ -4,6 +4,7 @@ import os
 import django
 from channels.auth import AuthMiddlewareStack
 from channels.routing import ChannelNameRouter, ProtocolTypeRouter, URLRouter
+from django.conf import settings
 from django.core.asgi import get_asgi_application
 from django.urls import re_path
 
@@ -40,10 +41,12 @@ from notifications.consumers import NotificationQueueConsumer # noqa: E402 (has 
 from results.consumers import BallotResultConsumer, BallotStatusConsumer # noqa: E402 (has to come after settings)
 from venues.consumers import VenuesWorkerConsumer # noqa: E402 (has to come after settings)
 
+django_pages = get_asgi_application()
+
 application = ProtocolTypeRouter({
 
     # Django's ASGI application to handle traditional HTTP requests
-    "http": LimitHttpConcurrency(get_asgi_application(), int(os.environ.get('WEB_MAX_CONCURRENT_REQUESTS') or 30)),
+    "http": LimitHttpConcurrency(django_pages, int(os.environ.get('WEB_MAX_CONCURRENT_REQUESTS') or 30)),
 
     # WebSocket handlers
     "websocket": AuthMiddlewareStack(
@@ -70,3 +73,10 @@ application = ProtocolTypeRouter({
         "venues": VenuesWorkerConsumer.as_asgi(),
     }),
 })
+
+if 'arena' in settings.INSTALLED_APPS:  # private add-on: online debate venues, on threads of their own
+    from arena.live import OwnPages, own_sockets
+    from arena.routing import websocket_urlpatterns as arena_ws_patterns
+    protocols = application.application_mapping
+    protocols["http"] = OwnPages(django_pages, protocols["http"])
+    protocols["websocket"] = own_sockets(URLRouter(arena_ws_patterns), protocols["websocket"])

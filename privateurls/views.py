@@ -1,12 +1,15 @@
 import logging
 from typing import Any, Dict, List, TYPE_CHECKING
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.utils.decorators import method_decorator
 from django.utils.text import format_lazy
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
+from django.views.decorators.cache import never_cache
 
 from checkins.models import PersonIdentifier
 from checkins.utils import get_unexpired_checkins
@@ -184,6 +187,7 @@ class EmailRandomisedUrlsView(RoleColumnMixin, TournamentTemplateEmailCreateView
         return table
 
 
+@method_decorator(never_cache, name='dispatch')
 class PersonIndexView(SingleObjectByRandomisedUrlMixin, PersonalizablePublicTournamentPageMixin, VueTableTemplateView):
     template_name = 'private_url_landing.html'
     model = Person
@@ -234,6 +238,10 @@ class PersonIndexView(SingleObjectByRandomisedUrlMixin, PersonalizablePublicTour
             if invitation := team.invitation_set.first():
                 path = reverse_tournament('reg-create-speaker', self.tournament, kwargs={'pk': team.pk}) + '?key=' + invitation.url_key
                 kwargs['speaker_invite_link'] = build_tournament_absolute_uri(self.request, self.tournament, path)
+
+        if 'arena' in settings.INSTALLED_APPS:  # private add-on: online debate venues
+            from arena.doors import doors
+            kwargs['server_doors'] = doors(t, self.object)
 
         kwargs['draw_released'] = t.current_round.draw_status == Round.Status.RELEASED
         kwargs['feedback_pref'] = t.pref('participant_feedback') == 'private-urls'

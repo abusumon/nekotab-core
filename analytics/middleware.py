@@ -2,15 +2,13 @@ import ipaddress
 import hashlib
 import json
 import re
-import threading
-import time
 
 from django.utils import timezone
 
 from .models import PageView
 
 REDIS_LIST_KEY = 'analytics:raw'
-BUFFER_FLUSH_SIZE = 50    # trigger Celery flush when Redis queue reaches this length
+BUFFER_FLUSH_SIZE = 50    # ask for a flush each time this many more are waiting
 REDIS_LIST_MAX = 10_000   # hard cap — LTRIM drops oldest entries beyond this
 REDIS_SAMPLE_THRESHOLD = 8_000  # start reservoir sampling above this depth
 REDIS_SAMPLE_RATE = 5     # keep 1 in N beacons under high load
@@ -19,15 +17,10 @@ REDIS_SAMPLE_RATE = 5     # keep 1 in N beacons under high load
 class AnalyticsMiddleware:
     """Middleware to track page views and active sessions.
 
-    PageView records are buffered in memory and flushed via bulk_create
-    every BUFFER_SIZE inserts or FLUSH_INTERVAL seconds — whichever comes
-    first.  This turns N individual INSERTs into a single multi-row INSERT,
-    dramatically reducing DB round-trips under load.
+    Each view is pushed onto a Redis list; analytics.tasks.flush_analytics_buffer
+    writes them to the database in batches and works out who is on the site from
+    the same data. Nothing here touches the database.
     """
-
-    BUFFER_SIZE = 50          # max records before forced flush
-    FLUSH_INTERVAL = 10       # seconds between time-based flushes
-    ACTIVE_SESSION_PING_TTL = 15  # seconds
 
     BOT_SIGNATURES = (
         'bot', 'spider', 'crawler', 'crawl', 'slurp', 'fetcher',
@@ -36,9 +29,6 @@ class AnalyticsMiddleware:
         'uptime', 'healthcheck', 'monitor',
     )
 
-    _active_ping: dict = {}
-    _active_ping_lock = threading.Lock()
-    
     # Paths to exclude from tracking.
     # NOTE: AJAX / JSON API paths are excluded separately via the
     # Accept-header check in track_request() below, so most /api/ paths
@@ -52,6 +42,7 @@ class AnalyticsMiddleware:
         r'^/__debug__/',
         r'^/admin/jsi18n/',
         r'^/analytics/',
+        r'^/server/codes/',   # the address itself is the key to the page
         r'^/database/',
         r'^/health',
         r'^/api/',
@@ -215,27 +206,8 @@ class AnalyticsMiddleware:
         digest = hashlib.sha256(source.encode('utf-8', errors='ignore')).hexdigest()[:32]
         return f'anon:{digest}'
 
-    @classmethod
-    def _should_touch_active_session(cls, session_key):
-        """In-process throttle for ActiveSession writes."""
-        now = time.monotonic()
-        with cls._active_ping_lock:
-            last = cls._active_ping.get(session_key)
-            if last is not None and (now - last) < cls.ACTIVE_SESSION_PING_TTL:
-                return False
-            cls._active_ping[session_key] = now
-
-            # Opportunistic cleanup to prevent unbounded memory growth.
-            if len(cls._active_ping) > 5000:
-                cutoff = now - (cls.ACTIVE_SESSION_PING_TTL * 2)
-                cls._active_ping = {
-                    key: ts for key, ts in cls._active_ping.items()
-                    if ts >= cutoff
-                }
-            return True
-    
     def track_request(self, request):
-        """Track the page view and update active session."""
+        """Queue the page view."""
         path = request.path
 
         # When served via a tournament subdomain, the middleware rewrites
@@ -289,23 +261,6 @@ class AnalyticsMiddleware:
             )
             self._enqueue(pv)
 
-            # Offload ActiveSession writes to Celery so the HTTP thread
-            # never waits on a DB round-trip for analytics.
-            if self._should_touch_active_session(session_key):
-                from .tasks import touch_active_session
-                touch_active_session.delay(
-                    session_key=session_key,
-                    user_id=user.pk if user else None,
-                    ip_address=ip_address,
-                    current_path=display_path,
-                )
-            
-            # Periodically clean up stale sessions (1% of requests)
-            import random
-            if random.random() < 0.01:
-                from .tasks import cleanup_stale_sessions
-                cleanup_stale_sessions.delay()
-                
         except Exception:
             # Don't break the site for analytics — but log so we can debug
             import logging
@@ -323,7 +278,7 @@ class AnalyticsMiddleware:
         (keep 1 in REDIS_SAMPLE_RATE beacons) and hard-caps the list at REDIS_LIST_MAX
         entries via LTRIM so a traffic spike cannot exhaust Redis memory.
 
-        Triggers the Celery flush task once the queue reaches BUFFER_FLUSH_SIZE.
+        Asks for a flush every BUFFER_FLUSH_SIZE events; beat also runs one every 30 s.
         """
         try:
             import random
@@ -355,7 +310,8 @@ class AnalyticsMiddleware:
             if queue_len > REDIS_LIST_MAX:
                 r.ltrim(REDIS_LIST_KEY, -REDIS_LIST_MAX, -1)
 
-            if queue_len >= BUFFER_FLUSH_SIZE:
+            # Once per 50: ">=" queued another flush for every view until one had run
+            if queue_len % BUFFER_FLUSH_SIZE == 0:
                 from .tasks import flush_analytics_buffer
                 flush_analytics_buffer.delay()  # type: ignore[attr-defined]
         except Exception:

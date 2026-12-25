@@ -1,4 +1,4 @@
-"""Celery tasks for analytics — offloads buffer flushes and ActiveSession writes
+"""Celery tasks for analytics — offloads page view and ActiveSession writes
 so the HTTP thread never waits on a DB round-trip.
 
 PageView events are written to a Redis list by the middleware and bulk-read
@@ -16,45 +16,12 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
-ACTIVE_SESSION_STALE_SECONDS = 60 * 5  # 5 minutes
 FLUSH_BATCH_SIZE = 1000           # number of events to pop per flush
 REDIS_LIST_KEY = 'analytics:raw'  # must match middleware.REDIS_LIST_KEY
 
 REDIS_LIST_MAX = 10_000   # hard cap: LTRIM drops oldest entries beyond this
 REDIS_SAMPLE_THRESHOLD = 8_000   # start reservoir sampling above this depth
 REDIS_SAMPLE_RATE = 5     # keep 1 in N beacons under high load
-
-
-@shared_task(
-    autoretry_for=(Exception,),
-    max_retries=5,
-    retry_backoff=True,
-)
-def touch_active_session(session_key, user_id=None, ip_address=None, current_path=None):
-    """Create or refresh an ActiveSession record.
-
-    This is deliberately a Celery task rather than an inline DB write so that
-    a slow database connection doesn't add latency to every page view.
-    """
-    from .models import ActiveSession  # local import avoids early app-load
-
-    user = None
-    if user_id:
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-        try:
-            user = User.objects.only('pk').get(pk=user_id)
-        except User.DoesNotExist:
-            pass
-
-    ActiveSession.objects.update_or_create(
-        session_key=session_key,
-        defaults={
-            'user': user,
-            'ip_address': ip_address,
-            'current_path': current_path,
-        },
-    )
 
 
 @shared_task(
@@ -66,25 +33,20 @@ def flush_analytics_buffer():
     """Pop up to FLUSH_BATCH_SIZE events from the Redis analytics queue
     and bulk-insert them into the PageView table.
 
-    RPOP is used so each event is consumed exactly once.  If the DB bulk
-    insert succeeds, the events are already removed from Redis; if it
-    fails the task is retried and the remaining events (not yet popped)
-    are still safe in the Redis list.
+    RPOP is used so each event is consumed exactly once.  If the bulk insert
+    fails, the events go back on the queue and the task is retried.
 
-    Also runs ActiveSession cleanup to keep the table small.
+    Also brings ActiveSession (who is on the site now) up to date from the
+    same batch. That used to be a separate task per page view, each with its
+    own database connection.
     """
     from django_redis import get_redis_connection
     from .models import ActiveSession, PageView
 
     redis_conn = get_redis_connection("default")
 
-    # 1. Pop events from the Redis tail (oldest first, FIFO)
-    raw_events = []
-    for _ in range(FLUSH_BATCH_SIZE):
-        item = redis_conn.rpop(REDIS_LIST_KEY)
-        if item is None:
-            break
-        raw_events.append(item)
+    # 1. Take the whole batch in one round trip
+    raw_events = redis_conn.rpop(REDIS_LIST_KEY, FLUSH_BATCH_SIZE)
 
     if not raw_events:
         logger.debug('Analytics flush: Redis queue is empty.')
@@ -92,29 +54,32 @@ def flush_analytics_buffer():
 
     # 2. Deserialize and build PageView model instances
     page_views = []
+    active = {}  # visitor -> their latest page in this batch
     now = timezone.now()
     # Fields allowed on PageView to prevent ** explosion from beacon events
     _allowed = {
         'path', 'full_url', 'session_key', 'ip_address', 'user_agent',
         'referer', 'device_type', 'browser', 'os', 'org_slug',
     }
+    _limits = {f.name: f.max_length for f in PageView._meta.concrete_fields
+               if f.name in _allowed and f.max_length}
+    events = []
     for raw in raw_events:
         try:
-            data = json.loads(raw)
+            events.append(json.loads(raw))
         except (json.JSONDecodeError, TypeError):
             logger.warning('Analytics flush: could not decode JSON event.', exc_info=True)
-            continue
 
-        # Resolve user if user_id is present
-        user = None
+    # An account may have been deleted since the visit
+    user_ids = {data['user_id'] for data in events if data.get('user_id')}
+    if user_ids:
+        from django.contrib.auth import get_user_model
+        user_ids = set(get_user_model().objects.filter(pk__in=user_ids).values_list('pk', flat=True))
+
+    for data in events:
         user_id = data.pop('user_id', None)
-        if user_id:
-            from django.contrib.auth import get_user_model
-            User = get_user_model()
-            try:
-                user = User.objects.only('pk').get(pk=user_id)
-            except User.DoesNotExist:
-                pass
+        if user_id not in user_ids:
+            user_id = None
 
         # Parse timestamp from ISO string
         timestamp = data.pop('timestamp', now.isoformat())
@@ -129,17 +94,30 @@ def flush_analytics_buffer():
             data['referer'] = data.pop('referrer')
 
         # Strip unknown keys so PageView(**data) never raises TypeError
-        data.pop('source', None)
+        is_beacon = data.pop('source', None) == 'beacon'
         safe_data = {k: v for k, v in data.items() if k in _allowed}
-        
+        # One value Postgres refuses would fail the insert for the whole batch, for ever
+        for field, value in safe_data.items():
+            if isinstance(value, str):
+                safe_data[field] = value.replace('\x00', '').encode('utf-8', 'replace').decode()
+        for field, limit in _limits.items():
+            if safe_data.get(field):
+                safe_data[field] = safe_data[field][:limit]
+
         if 'ip_address' in safe_data:
             safe_data['ip_address'] = _clean_ip(safe_data['ip_address'])
 
         page_views.append(PageView(
-            user=user,
+            user_id=user_id,
             timestamp=timestamp,
             **safe_data,
         ))
+        if not is_beacon and safe_data.get('session_key'):
+            visitor = safe_data['session_key']
+            if visitor not in active or timestamp >= active[visitor][0]:
+                active[visitor] = (timestamp, ActiveSession(
+                    session_key=visitor, user_id=user_id, ip_address=safe_data.get('ip_address'),
+                    current_path=safe_data.get('path', '')))
 
     # 3. Bulk insert (ignore_conflicts in case of rare duplicates)
     if page_views:
@@ -148,16 +126,20 @@ def flush_analytics_buffer():
         except Exception:
             # Re-queue the raw events at the head of the list so they
             # are retried next time instead of being lost.
-            for raw in reversed(raw_events):
-                redis_conn.rpush(REDIS_LIST_KEY, raw)
+            redis_conn.rpush(REDIS_LIST_KEY, *reversed(raw_events))
             raise
 
-    # 4. Cleanup stale ActiveSessions inline (cheap, no extra task needed)
+    # 4. Who is on the site now, and drop those who left
     deleted = 0
     try:
+        if active:
+            ActiveSession.objects.bulk_create(
+                [session for _ts, session in active.values()],
+                update_conflicts=True, unique_fields=['session_key'],
+                update_fields=['user', 'ip_address', 'current_path', 'last_activity'])
         deleted = ActiveSession.cleanup_stale()
     except Exception:
-        logger.warning('Analytics flush: ActiveSession cleanup failed.', exc_info=True)
+        logger.warning('Analytics flush: ActiveSession update failed.', exc_info=True)
 
     logger.info(
         'Analytics flush: inserted %d page views; removed %d stale sessions.',
@@ -173,19 +155,6 @@ def _clean_ip(value):
         return str(ipaddress.ip_address(str(value).strip()))
     except ValueError:
         return None
-
-
-@shared_task(
-    autoretry_for=(Exception,),
-    max_retries=5,
-    retry_backoff=True,
-)
-def cleanup_stale_sessions():
-    """Remove expired ActiveSession rows."""
-    from .models import ActiveSession
-    count = ActiveSession.cleanup_stale()
-    logger.info("Analytics: removed %d stale sessions.", count)
-    return count
 
 
 @shared_task(

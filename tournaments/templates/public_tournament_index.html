@@ -799,6 +799,9 @@ span.pti-nav-item[style*="opacity"] {
       {% if pref.public_draw != 'off' %}
         <a class="pti-header-tab" href="{% tournamenturl 'draw-public-current-rounds' %}">{% trans "Draw" %}</a>
       {% endif %}
+      {% if server_nav.lobby %}
+        <a class="pti-header-tab" href="{{ server_nav.lobby }}">{% trans "Online venues" %}</a>
+      {% endif %}
       {% if pref.public_motions %}
         <a class="pti-header-tab" href="{% tournamenturl 'motions-public' %}">{% trans "Motions" %}</a>
       {% endif %}
@@ -888,6 +891,11 @@ span.pti-nav-item[style*="opacity"] {
           {% endfor %}
         {% endif %}
 
+        {% if server_nav.lobby %}
+          <a class="pti-nav-item" href="{{ server_nav.lobby }}">
+            <span class="pti-nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 7-4v10l-7-4"/></svg></span> {% trans "Online venues" %}
+          </a>
+        {% endif %}
         {% if pref.public_motions %}
           <a class="pti-nav-item" href="{% tournamenturl 'motions-public' %}">
             <span class="pti-nav-icon">💬</span> {% trans "Motions" %}

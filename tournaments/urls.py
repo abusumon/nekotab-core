@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import include, path
 
 from . import views
@@ -37,6 +38,7 @@ urlpatterns = [
     path('admin/break/',            include('breakqual.urls_admin')),
     path('admin/checkins/',         include('checkins.urls_admin')),
     path('admin/draw/',             include('draw.urls_admin')),
+    *([path('admin/codes/', include('arena.urls_admin'))] if 'arena' in settings.INSTALLED_APPS else []),
     path('admin/feedback/',         include('adjfeedback.urls_admin')),
     path('admin/import/',           include('importer.urls')),
     path('admin/motions/',          include('motions.urls_admin')),

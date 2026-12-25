@@ -27,6 +27,12 @@
 {% endblock %}
 
 {% block page-subnav-actions %}
+  {% if server_nav.codes %}
+    <a href="{% roundurl 'judge-codes' round %}" class="btn btn-outline-primary">{% trans "Judge Codes" %}</a>
+  {% endif %}
+  {% if server_nav.board %}
+    <a href="{{ server_nav.board }}" class="btn btn-outline-primary">{% trans "Live Board" %}</a>
+  {% endif %}
   <a href="{% roundurl 'draw-display' %}" class="btn btn-outline-success">
     {% trans "Display Draw" %}<i data-feather="chevron-right"></i>
   </a>

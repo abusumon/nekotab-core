@@ -155,9 +155,17 @@ CHANNEL_LAYERS = {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
             "hosts": [_channels_host],
+            # All of a worker's sockets share this queue; 100, the default, drops
+            # messages when a round starts in many rooms at once.
+            "capacity": 1500,
             # Remove channels from groups after 3 hours
             "group_expiry": 10800,
         },
+    },
+    # Live debate venues: each message is sent once per process and kept nowhere.
+    "live": {
+        "BACKEND": "channels_redis.pubsub.RedisPubSubChannelLayer",
+        "CONFIG": {"hosts": [_channels_host], "prefix": "live"},
     },
 }
 

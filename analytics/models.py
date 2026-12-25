@@ -15,7 +15,7 @@ class PageView(models.Model):
     full_url = models.URLField(max_length=1000, blank=True)
     
     # Visitor info
-    session_key = models.CharField(max_length=100, blank=True, db_index=True)
+    session_key = models.CharField(max_length=100, blank=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -40,17 +40,17 @@ class PageView(models.Model):
     org_slug = models.CharField(max_length=80, blank=True, default='', db_index=False)
 
     # Timing
-    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-timestamp']
         indexes = [
+            # These two also serve lookups by timestamp or session_key alone.
+            # Every index is written on every page view, so don't add duplicates.
             models.Index(fields=['timestamp', 'path']),
             models.Index(fields=['session_key', 'timestamp']),
             # Composite index for per-org time-range queries (beacon analytics)
             models.Index(fields=['org_slug', 'timestamp'], name='analytics_pv_org_slug_ts_idx'),
-            # Standalone timestamp index for global time-range aggregations
-            models.Index(fields=['timestamp'], name='analytics_pv_ts_idx'),
         ]
     
     def __str__(self):
@@ -157,7 +157,7 @@ class ActiveSession(models.Model):
     def cleanup_stale(cls):
         """Remove sessions inactive for more than 5 minutes."""
         cutoff = timezone.now() - timedelta(minutes=5)
-        cls.objects.filter(last_activity__lt=cutoff).delete()
+        return cls.objects.filter(last_activity__lt=cutoff).delete()[0]
 
 
 class PromoAd(models.Model):

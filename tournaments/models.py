@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils.functional import cached_property
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from dynamic_preferences.exceptions import CachedValueNotFound
 
 from draw.types import DebateSide
 from participants.models import Person
@@ -39,7 +40,7 @@ PROHIBITED_TOURNAMENT_SLUGS = [
     '__debug__', 'static', 'style', 'i18n', 'jsi18n',  # Misc
     'forum', 'motions-bank',  # Global apps
     'analytics', 'campaigns',  # Admin apps
-    'mcp', 'oauth', 'agent', '.well-known', 'emet', 'portal', 'team', 'competitions', 'join', 'club', 'weekly', 'debaters',  # AI connector, OAuth, NekoTab portal
+    'mcp', 'oauth', 'agent', '.well-known', 'emet', 'portal', 'team', 'competitions', 'join', 'club', 'weekly', 'debaters', 'server',  # AI connector, OAuth, NekoTab portal
 ]
 
 
@@ -648,8 +649,18 @@ class Tournament(models.Model):
         try:
             return self._prefs[name]
         except KeyError:
-            self._prefs[name] = self.preferences.get_by_name(name)
+            self._prefs[name] = self._read_pref(name)
             return self._prefs[name]
+
+    def _read_pref(self, name):
+        """One preference. If it isn't cached, none of them are likely to be, so
+        load them all with one query instead of one query each."""
+        manager = self.preferences
+        identifier = manager.registry.get_by_name(name).identifier()
+        try:
+            return manager.from_cache(*manager.parse_lookup(identifier))
+        except CachedValueNotFound:
+            return manager.load_from_db(cache=True)[identifier]
 
     @property
     def demo_seconds_remaining(self):
