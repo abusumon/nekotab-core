@@ -221,7 +221,7 @@
     "url": "https://nekotab.com/",
     "image": "https://nekotab.com/static/logo-social.png",
     "description": "Hosted debate tournament tabulation built on the open-source Tabbycat: draws, adjudicator allocation with conflicts, ballots, live standings, breaks and public results for British Parliamentary, World Schools, Australs, Asian Parliamentary and other formats. Includes a free motion bank of 36,000+ real tournament motions.",
-    "featureList": ["Power-paired, random and round-robin draws for BP and two-team formats", "Adjudicator allocation with conflict detection", "Online ballots with optional double-checking", "Live team and speaker standings with configurable tiebreaks", "Break generation with open, ESL and novice categories", "Public draw, motions, results and tab pages", "Registration forms, CSV import and CalicoTab import", "Self check-in for teams and adjudicators", "Adjudicator feedback", "AI assistant usable from ChatGPT, Claude and Gemini (MCP)", "Free motion bank of 36,000+ real tournament motions"],
+    "featureList": ["Power-paired, random and round-robin draws for BP and two-team formats", "Adjudicator allocation with conflict detection", "Online ballots with optional double-checking", "Live team and speaker standings with configurable tiebreaks", "Break generation with open, ESL and novice categories", "Public draw, motions, results and tab pages", "Registration forms, CSV import and CalicoTab import", "Self check-in for teams and adjudicators", "Adjudicator feedback", "AI assistant usable from ChatGPT, Claude and Gemini (MCP)", {% if server_public %}"Online debate venues with live sound and video, a speech clock and prep rooms", {% endif %}"Free motion bank of 36,000+ real tournament motions"],
     "offers": [
       {"@type": "Offer", "name": "Basic", "price": "0", "priceCurrency": "USD", "description": "A complete tournament, free, with ads."},
       {"@type": "Offer", "name": "Pro", "price": "15", "priceCurrency": "USD", "description": "Per tournament: private ballot links, email, tab assistants, AI assistant, no ads."}
@@ -241,7 +241,8 @@
       {"@type": "Question", "name": "Which debate formats does NekoTab support?", "acceptedAnswer": {"@type": "Answer", "text": "British Parliamentary, World Schools (WSDC), Asian Parliamentary (UADC), Australs, Australian and NZ Easters, Joynt Scroll, Canadian Parliamentary, APDA and public speaking. Public Forum, Policy and Lincoln-Douglas run as two-team debates with the speaker count and scoring you set."}},
       {"@type": "Question", "name": "Can I use NekoTab for tournaments in the United States?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for APDA parliamentary, Public Forum, Policy and Lincoln-Douglas debate, with power-pairing, online ballots and live standings. NekoTab does not run Congress, individual speech events or mutual-preference judging; for those, Tabroom.com is the usual choice in the US."}},
       {"@type": "Question", "name": "How is NekoTab different from Tabbycat?", "acceptedAnswer": {"@type": "Answer", "text": "NekoTab is Tabbycat hosted for you, so there is no server to set up, plus a free motion bank, a CalicoTab importer, registration forms, an AI assistant, a debate timer and a page listing every public tournament. Changes to the Tabbycat engine are published as open source."}},
-      {"@type": "Question", "name": "Can I move a tournament from CalicoTab?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste the link to a public CalicoTab tournament at nekotab.com/me/import/ and NekoTab imports its teams, judges, rounds and results."}}
+      {% if server_public %}{"@type": "Question", "name": "Can I hold an online debate tournament on NekoTab?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. NekoTab Server gives every debate in your draw an online venue with live sound and video, a speech clock, points of information, prep rooms, adjudicators and spectators. It is free on every plan and works in the browser."}},
+      {% endif %}{"@type": "Question", "name": "Can I move a tournament from CalicoTab?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste the link to a public CalicoTab tournament at nekotab.com/me/import/ and NekoTab imports its teams, judges, rounds and results."}}
     ]
   }
   </script>
@@ -323,6 +324,8 @@
       </div>
     </section>
 
+    {% if server_public %}{% include "nekotab/_home_server.html" %}{% endif %}
+
     <section class="tours" id="tournaments" aria-labelledby="tours-title">
       <div class="wrap">
         <div class="tours-head">
@@ -396,6 +399,7 @@
           <li><h3>Registration and check-in</h3><p>Registration forms, a CSV or paste-in importer, a CalicoTab importer and self check-in for teams and judges.</p></li>
           <li><h3>Feedback</h3><p>Adjudicator feedback forms with your own questions, feeding back into judge ratings.</p></li>
           <li><h3>Emet, the AI assistant</h3><p>Run the tournament by chat from ChatGPT, Claude or Gemini, free on every plan: "make the round 3 draw", "add these 40 teams".</p></li>
+          {% if server_public %}<li><h3>NekoTab Server</h3><p>Online venues made from your draw, with <a href="/server/">sound, video, a speech clock and prep rooms</a>. Free on every plan.</p></li>{% endif %}
         </ul>
       </div>
     </section>
@@ -443,6 +447,7 @@
         <details><summary>Which debate formats does NekoTab support?</summary><p>British Parliamentary, World Schools (WSDC), Asian Parliamentary (UADC), Australs, Australian and NZ Easters, Joynt Scroll, Canadian Parliamentary, APDA and public speaking. Public Forum, Policy and Lincoln-Douglas run as two-team debates with the speaker count and scoring you set.</p></details>
         <details><summary>Can I use NekoTab for tournaments in the United States?</summary><p>Yes, for APDA parliamentary, Public Forum, Policy and Lincoln-Douglas debate, with power-pairing, online ballots and live standings. NekoTab does not run Congress, individual speech events or mutual-preference judging; for those, Tabroom.com is the usual choice in the US.</p></details>
         <details><summary>How is NekoTab different from Tabbycat?</summary><p>NekoTab is Tabbycat hosted for you, so there is no server to set up, plus a free motion bank, a CalicoTab importer, registration forms, Emet AI, NekoTimer and a page listing every public tournament. Our changes to the Tabbycat engine are published as open source.</p></details>
+        {% if server_public %}<details><summary>Can I hold an online debate tournament on NekoTab?</summary><p>Yes. <a href="/server/">NekoTab Server</a> gives every debate in your draw an online venue with live sound and video, a speech clock, points of information, prep rooms, adjudicators and spectators. It is free on every plan and works in the browser.</p></details>{% endif %}
         <details><summary>Can I move a tournament from CalicoTab?</summary><p>Yes. Paste the link to a public CalicoTab tournament at nekotab.com/me/import/ and NekoTab imports its teams, judges, rounds and results.</p></details>
       </div>
     </section>

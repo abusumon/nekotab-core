@@ -16,6 +16,7 @@
       <a class="nkp-foot-brand" href="/"><img src="{% static 'logo.png' %}" alt="" width="24" height="24">NekoTab</a>
       <nav aria-label="Footer">
         <a href="/online-debate-competition/">Online debate competition</a>
+        {% if server_public %}<a href="/server/">Online debate venues</a>{% endif %}
         <a href="/tools/debate-timer/">Debate timer</a>
         <a href="/import-from-calicotab/">Import from CalicoTab</a>
         <a href="/motions/random/">Random motion</a>

@@ -45,7 +45,8 @@ NekoTab handles the whole tournament: team and adjudicator registration, automat
 
 ## Also
 - [Emet](https://nekotab.com/emet/about/): NekoTab's AI agent for running tournaments ("Every match, elegantly tabbed."), in the NekoTab dashboard (Pro and Club tournaments) and **free on every plan from ChatGPT, Claude or Gemini** via the MCP connector https://nekotab.com/mcp (sign in with a NekoTab account). It runs draws, allocations, ballots and settings on request, and asks the director to approve risky changes.
-- [Competitions](https://nekotab.com/competitions/): debate tournaments organised by NekoTab.
+{% if server_public %}- [NekoTab Server](https://nekotab.com/server/): free online debate venues, on every plan. Each debate in a tournament's released draw gets a venue in the browser with live sound and video, a speech clock with signals, points of information, private prep rooms, an adjudicators' room, chat and spectators. No separate meeting app or participant account is needed. BP, Asian Parliamentary, Australs, World Schools and one, two or four speakers a side.
+{% endif %}- [Competitions](https://nekotab.com/competitions/): debate tournaments organised by NekoTab.
 - [Behind NekoTab](https://nekotab.com/team/): the people who build it. [Join NekoTab](https://nekotab.com/join/) as an adjudicator, volunteer or mentor.
 - Contact: support@nekotab.com · [Discord](https://discord.com/invite/NBny8hnwXr) · [Facebook](https://www.facebook.com/project.nekotab)
 

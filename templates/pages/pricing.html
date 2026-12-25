@@ -84,6 +84,7 @@
         <li>Unlimited teams, adjudicators and rounds</li>
         <li>Kept online for good, never archived</li>
         <li>Public draw, tab and results pages</li>
+        {% if server_public %}<li><a href="/server/" style="color:inherit">NekoTab Server</a>: online venues with sound and video for every debate</li>{% endif %}
         <li class="no">No private links for participants (online ballots, feedback, check-in)</li>
         <li class="no">No bulk emails from the tab director</li>
         <li class="no">No tab assistants or invited users</li>
@@ -143,6 +144,8 @@
       <tbody>
         <tr><td>Draws, results, standings, breaks</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Public tab pages</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        {% if server_public %}<tr><td><a href="/server/" style="color:inherit">NekoTab Server</a> (online debate venues)</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>NekoTab Server emails everyone their link and code</td><td class="n">✕</td><td class="y">✓</td><td class="y">✓</td></tr>{% endif %}
         <tr><td>Registration forms</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Private links for participants (online ballots, feedback, check-in)</td><td class="n">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Bulk emails from the tab director (draws, motions, links)</td><td class="n">✕</td><td class="y">✓</td><td class="y">✓</td></tr>

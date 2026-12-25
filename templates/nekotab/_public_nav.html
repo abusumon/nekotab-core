@@ -3,8 +3,8 @@
   so the menu is the same everywhere. Self-contained (own styles and script)
   because the pages that include it each own their <head>.
 
-  Five things on the bar, everything else one level down: Motion Bank, Weekly
-  Debate (menu), NekoTimer, Emet, Pricing, and More (tools, about). No counters
+  Six things on the bar, everything else one level down: Motion Bank, Weekly
+  Debate (menu), NekoTimer, Emet, Server, Pricing, and More (tools, about). No counters
   or badges on the bar itself; the active page gets a thin underline.
 {% endcomment %}
 <style>
@@ -66,12 +66,15 @@
   .nkp-burger svg { width: 20px; height: 20px; }
   .nkp-burger .x { display: none; } .nkp-nav.open .nkp-burger .x { display: block; } .nkp-nav.open .nkp-burger .bars { display: none; }
   .nkp-panel { display: none; }
-  @media (min-width: 1081px) and (max-width: 1220px) {
+  /* Competitions is there only now and then; the bar then needs more room. */
+  .nkp-nav.wide .nkp-nav-in { max-width: 1340px; }
+  @media (min-width: 1131px) and (max-width: 1340px) {
+    .nkp-nav.wide .nkp-opt, .nkp-nav.wide .nkp-links .nkp-new { display: none; }
     .nkp-logo { margin-right: 10px; }
     .nkp-links > a, .nkp-links > .nkp-dd > .nkp-top { padding: 0 9px; }
     .nkp-end > a.nkp-plain { padding: 0 9px; }
   }
-  @media (max-width: 1080px) {
+  @media (max-width: 1130px) {
     .nkp-links, .nkp-end { display: none; }
     .nkp-burger { display: inline-flex; }
     .nkp-nav.open { background: #000; }
@@ -93,7 +96,7 @@
   }
 </style>
 {% with wp=weekly_home.phase %}
-<header class="nkp-nav" id="nkp-nav">
+<header class="nkp-nav{% if nav_competitions %} wide{% endif %}" id="nkp-nav">
   <div class="nkp-nav-in">
     <a class="nkp-logo" href="/" aria-label="NekoTab home"><img src="{% static 'logo.png' %}" alt="" width="28" height="28">NekoTab</a>
     <nav class="nkp-links" aria-label="Main">
@@ -113,8 +116,9 @@
             <span><b>How it works</b><small>A free online debate competition, every week</small></span></a>
         </div>
       </div>
-      <a href="/tools/debate-timer/" {% if request.path|slice:":20" == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
+      <a class="nkp-opt" href="/tools/debate-timer/" {% if request.path|slice:":20" == '/tools/debate-timer/' %}aria-current="page"{% endif %}>NekoTimer</a>
       <a href="/emet/about/" {% if nav_active == 'emet' %}aria-current="page"{% endif %}>Emet</a>
+      {% if server_public %}<a href="/server/" {% if nav_active == 'server' %}aria-current="page"{% endif %}>Server</a>{% endif %}
       <a href="{% url 'pricing' %}" {% if nav_active == 'pricing' %}aria-current="page"{% endif %}>Pricing</a>
       <div class="nkp-dd">
         <button class="nkp-top" type="button" aria-haspopup="true" aria-expanded="false" {% if nav_active == 'team' %}aria-current="page"{% endif %}>More
@@ -167,6 +171,7 @@
     </div>
     <div class="nkp-sec"><h3>Run a tournament</h3>
       <a href="/emet/about/">Emet, the AI tab assistant</a>
+      {% if server_public %}<a href="/server/" {% if nav_active == 'server' %}aria-current="page"{% endif %}>NekoTab Server, online venues</a>{% endif %}
       <a href="{% url 'pricing' %}">Pricing</a>
       <a href="/import-from-calicotab/">Import from CalicoTab</a>
       <a href="/debate-tournament-analyzer/">Tournament analyzer</a>

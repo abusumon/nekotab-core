@@ -22,9 +22,15 @@ def _has_competitions():
     return Competition.objects.filter(is_published=True).exists()
 
 
+def _server_open():
+    from arena.services import public_launch
+    return public_launch()
+
+
 # Listing pages that say "nothing here yet" until there is something to list. They are
 # noindex while empty, so they leave the sitemap too.
-EMPTY_LISTINGS = {'tickets:index': _has_ticket_events, 'portal-competitions': _has_competitions}
+EMPTY_LISTINGS = {'tickets:index': _has_ticket_events, 'portal-competitions': _has_competitions,
+                  'arena:home': _server_open}
 
 
 class StaticViewSitemap(Sitemap):
@@ -51,6 +57,7 @@ class StaticViewSitemap(Sitemap):
         'donate': 0.5,
         'portal-competitions': 0.8,
         'portal-emet-about': 0.8,
+        'arena:home': 0.8,
         'portal-team': 0.6,
         'portal-join': 0.6,
     }
@@ -105,6 +112,7 @@ class StaticViewSitemap(Sitemap):
             # Private portal pages; skipped automatically when the app isn't installed.
             'portal-competitions',
             'portal-emet-about',
+            'arena:home',
             'portal-team',
             'portal-join',
         ]

@@ -7,6 +7,7 @@ Allow: /debate-motions/
 Allow: /debate-topics/
 Allow: /competitions/
 Allow: /emet/about/
+Allow: /server/$
 Allow: /team/
 Allow: /join/
 Allow: /llms.txt
@@ -30,6 +31,7 @@ Disallow: /portal/
 Disallow: /accounts/
 Disallow: /mcp
 Disallow: /oauth/
+Disallow: /server/codes/
 
 # Tournament admin/assistant areas
 Disallow: /*/admin/
@@ -64,5 +66,6 @@ Disallow: /database/
 Disallow: /*/admin/
 Disallow: /*/assistant/
 Disallow: /*/privateurls/
+Disallow: /server/codes/
 
 Sitemap: {{ seo_base_url }}/sitemap.xml
