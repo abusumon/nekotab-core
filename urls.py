@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
-from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.templatetags.static import static
 from django.urls import include, path, re_path
 from django.utils.translation import gettext as _
@@ -30,6 +30,19 @@ def _ready_view(request):
     from django.db import connection
     connection.ensure_connection()
     return JsonResponse({'status': 'ready', 'db': 'ok'})
+
+
+def _admin_model_lookup(request):
+    """The admin theme's search answers for every model there is. Some are kept out of the admin on purpose."""
+    from django.apps import apps
+    from jet.views import model_lookup_view
+    try:
+        model = apps.get_model(request.GET.get('app_label', ''), request.GET.get('model', ''))
+    except (LookupError, ValueError):
+        raise Http404
+    if not admin.site.is_registered(model):
+        raise Http404
+    return model_lookup_view(request)
 
 
 # ==============================================================================
@@ -59,6 +72,7 @@ urlpatterns = [
              include('portal.urls'))]
       if 'portal' in settings.INSTALLED_APPS else []),
     *([path('server/', include('arena.urls'))] if 'arena' in settings.INSTALLED_APPS else []),
+    *([path('hq/', include('hq.urls'))] if 'hq' in settings.INSTALLED_APPS else []),
     path('me/',
         UserDashboardView.as_view(),
         name='user-dashboard'),
@@ -146,6 +160,7 @@ urlpatterns = [
         include('django_summernote.urls')),
 
     # Admin area
+    path('jet/model_lookup/', _admin_model_lookup),
     path('jet/',
         include('jet.urls', 'jet')),
     path('jet/dashboard/',

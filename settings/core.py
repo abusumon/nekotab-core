@@ -200,7 +200,7 @@ TABBYCAT_APPS = (
 # only when importable, so this codebase runs without them.
 import importlib.util  # noqa: E402
 
-for _optional_app in ('agent_api', 'portal', 'arena'):
+for _optional_app in ('agent_api', 'portal', 'arena', 'hq'):
     if importlib.util.find_spec(_optional_app) is not None:
         TABBYCAT_APPS += (_optional_app,)
 
@@ -267,7 +267,8 @@ TEMPLATES = [
                 'dynamic_preferences.processors.global_preferences',
             ] + (['portal.context_processors.public_nav', 'portal.context_processors.tracking']
                  if 'portal' in TABBYCAT_APPS else []) + (
-                ['arena.context_processors.server_nav'] if 'arena' in TABBYCAT_APPS else []),
+                ['arena.context_processors.server_nav'] if 'arena' in TABBYCAT_APPS else []) + (
+                ['hq.context.hq'] if 'hq' in TABBYCAT_APPS else []),
             'loaders': [
                 ('django.template.loaders.cached.Loader', [
                     'django.template.loaders.filesystem.Loader',

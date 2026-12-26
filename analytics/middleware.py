@@ -43,6 +43,7 @@ class AnalyticsMiddleware:
         r'^/admin/jsi18n/',
         r'^/analytics/',
         r'^/server/codes/',   # the address itself is the key to the page
+        r'^/hq/',             # the team's own place: meeting links are keys too
         r'^/database/',
         r'^/health',
         r'^/api/',

@@ -292,5 +292,8 @@ if not environ.get('DISABLE_SENTRY') and _sentry_dsn:
             RedisIntegration(),
         ],
         send_default_pii=False,
+        # Error reports say where, never what people wrote: bodies and variables hold passwords and messages.
+        max_request_body_size='never',
+        include_local_variables=False,
         release=TABBYCAT_VERSION,
     )
