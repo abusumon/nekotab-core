@@ -3,6 +3,7 @@
   A page made in Emet's design studio. `custom` is already cleaned and filled in (portal/designs.py);
   its styles only reach inside .cd, so the bar below always stays readable.
 {% endcomment %}
+{% block og-title %}{{ custom.tagline|default:"Debate Tournament Tabulation" }}{% endblock %}
 {% block fonts %}{% if custom.fonts %}<link href="{{ custom.fonts }}" rel="stylesheet">{% endif %}{% endblock %}
 {% block design-css %}
   .cd { position: relative; overflow: hidden; isolation: isolate; min-height: calc(100vh - 56px); }
