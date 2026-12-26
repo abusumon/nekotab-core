@@ -2,6 +2,7 @@ import logging
 
 from django.core.exceptions import FieldError
 from django.db import DatabaseError
+from django.db.models import Q
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import NoReverseMatch, reverse
@@ -158,7 +159,10 @@ class TournamentSitemap(Sitemap):
             opted_out = (TournamentPreferenceModel.objects
                          .filter(section='public_features', name='search_engine_indexing')
                          .exclude(raw_value='all').values('instance_id'))
-            return Tournament.objects.indexable().exclude(pk__in=opted_out).order_by('-id')
+            from tournaments.home_designs import indexable_home_slugs
+            return (Tournament.objects
+                    .filter(Q(pk__in=Tournament.objects.indexable().values('pk')) | Q(slug__in=indexable_home_slugs()))
+                    .exclude(pk__in=opted_out).order_by('-id'))
         except (FieldError, DatabaseError):
             logger.exception("Failed to build tournament sitemap queryset; returning empty list.")
             return []

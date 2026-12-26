@@ -354,6 +354,9 @@ class TournamentPublicHomeView(TournamentMixin, TemplateView):
             kwargs['custom'] = self.custom.render(t, home)
             if kwargs['custom'].get('description'):
                 kwargs['meta_description'] = kwargs['custom']['description']
+            # A page with enough of its own to read may be indexed before the tournament has results.
+            if kwargs['custom'].get('indexable'):
+                kwargs['meets_content_threshold'] = True
 
     def get_context_data(self, **kwargs):
         kwargs['public_index'] = True

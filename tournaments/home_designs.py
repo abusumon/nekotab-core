@@ -38,6 +38,18 @@ def design_of(tournament):
     return value if value in DESIGN_IDS or value == CUSTOM else STANDARD
 
 
+def indexable_home_slugs():
+    """Tournaments whose own home page is worth indexing before they have results."""
+    try:
+        from portal.designs import EVENT_PAGES
+    except ImportError:
+        return []
+    from options.models import TournamentPreferenceModel
+    return list(TournamentPreferenceModel.objects.filter(
+        section='public_features', name='home_design', raw_value=CUSTOM, instance__slug__in=EVENT_PAGES, instance__active=True,
+    ).values_list('instance__slug', flat=True))
+
+
 def published_custom(tournament):
     """The published "Design with Emet" page (an object with ``pk`` and ``render``), or None."""
     try:
