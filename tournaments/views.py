@@ -352,6 +352,8 @@ class TournamentPublicHomeView(TournamentMixin, TemplateView):
         kwargs['event_jsonld'] = event
         if self.custom is not None:
             kwargs['custom'] = self.custom.render(t, home)
+            if kwargs['custom'].get('description'):
+                kwargs['meta_description'] = kwargs['custom']['description']
 
     def get_context_data(self, **kwargs):
         kwargs['public_index'] = True
