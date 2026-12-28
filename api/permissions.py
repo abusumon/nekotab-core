@@ -28,7 +28,7 @@ class URLKeyAuthentication(TokenAuthentication):
         adj = getattr(person, 'adjudicator', None)
         spk = getattr(person, 'speaker', None)
         tournament = adj.tournament if adj is not None else (spk.team.tournament if spk is not None else None)
-        if tournament is not None and not tournament_allows(tournament, 'private_urls'):
+        if tournament is not None and not tournament_allows(tournament, 'open_private_urls'):
             raise AuthenticationFailed("This tournament's private links are switched off.")
 
         return (None, person)

@@ -125,7 +125,8 @@ class NotificationQueueConsumer(SyncConsumer):
         # The one automatic email, ballot receipts (off unless the director turns
         # them on), still goes out.
         # Always allowed in self-hosted copies and before the plans launch.
-        if event['message'] in self.BULK_EVENTS:
+        # 'plan_checked': the sender already checked that this may go out.
+        if event['message'] in self.BULK_EVENTS and not event.get('plan_checked'):
             from utils.plans import tournament_allows
             if not tournament_allows(t, 'bulk_email'):
                 logger.info("Skipped %s email for tournament %s: its plan has no bulk email", event.get('message'), t.slug)
